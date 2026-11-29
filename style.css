@@ -1,6 +1,6 @@
 /* =============================================================
    WaxFrame — style.css
-   Build: 20261129-001
+   Build: 20261129-002
    Author: WeirDave (R David Paine III) | License: AGPL-3.0
    ============================================================= */
 
@@ -748,7 +748,7 @@ body.helper-body .page-main {
   margin-top: var(--space-4);
 }
 
-.welcome-brand h1 {
+.welcome-brand-name {
   font-family: var(--font-display);
   font-size: 54px /* out-of-scale */;
   font-weight: 800;
@@ -774,6 +774,52 @@ body.helper-body .page-main {
   margin: 0;
 }
 .welcome-offer strong { color: var(--accent); }
+
+.welcome-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 560px;
+  text-align: center;
+}
+.welcome-headline {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text);
+  margin: 0;
+  text-wrap: balance;
+}
+.welcome-audience {
+  color: var(--text-dim);
+  font-size: var(--fs-15);
+  margin: 0;
+}
+.welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+}
+.welcome-how {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-top: var(--space-6);
+}
+.welcome-how-label { cursor: pointer; }
+.welcome-how-label:hover { color: var(--accent); }
+.welcome-trust {
+  color: var(--text-dim);
+  font-size: var(--fs-13);
+  text-align: center;
+  margin: 0;
+}
 
 .welcome-pitch {
   text-align: center;
@@ -1612,9 +1658,11 @@ body.helper-body .page-main {
   .welcome-logo-static { width: 72px; height: 72px; }
   .welcome-bee-fly { width: 48px; height: 48px; }
   .screen#screen-welcome.active .welcome-bee-fly { animation-name: beeExitShort; }
-  .welcome-brand h1 { font-size: 40px /* out-of-scale */; }
+  .welcome-brand-name { font-size: 40px /* out-of-scale */; }
+  .welcome-headline { font-size: var(--fs-20); }
+  .welcome-lead { gap: var(--space-4); }
   .welcome-pitch { font-size: var(--fs-13); line-height: 1.5; }
-  .welcome-offer { font-size: var(--fs-13); }
+  .welcome-audience, .welcome-offer, .welcome-trust { font-size: var(--fs-13); }
   .welcome-cost-callout { padding: var(--space-8) var(--space-12); margin: 0; }
   .welcome-menu-hint { font-size: var(--fs-12); }
 }

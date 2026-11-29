@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v373
+WaxFrame Backlog Master v374
 2026-11-29
 
 ABOUT THIS DOCUMENT
@@ -25,6 +25,14 @@ ships.
 
 
 
+
+v374 — WELCOME SCREEN LEADS WITH PURPOSE AND PRICE (v3.63.610).
+
+Shipped: headline, start button above the text, three steps and a trust line on the welcome
+screen, and a new homepage description. Open:
+  1. Let a visitor see a sample run before adding any API key. Setup 1 asks for two AIs with keys
+     before anything can be seen.
+  2. The site shows no user quotes. Publish them only with the author's permission.
 
 v373 — MISTRAL PRICE PARSER READS THE HTML PAGE (v3.63.609).
 

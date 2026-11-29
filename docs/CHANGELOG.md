@@ -1,5 +1,49 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.610 — Welcome screen leads with what WaxFrame does and what it costs
+
+**Released:** 2026-11-29
+**Build:** 20261129-002
+
+### What changed
+
+**Welcome screen**
+
+- **Headline.** "Have several AIs review your document, round by round." is the page heading,
+  followed by "For résumés, cover letters, proposals and reports." The WaxFrame name and tagline
+  stay above it and look as before.
+- **Start button.** "Let's get started" sits directly under the trial and price line, above the
+  longer text.
+- **How it works.** Three numbered steps replace the introductory paragraph. "How the hive works"
+  under the steps opens the same explanation as before, and its label is now clickable as well as
+  the icon. The note about the Chocolate Chip Cookies test runs is no longer on this screen.
+- **Trust line.** "No account · No tracking · Open source (AGPL-3.0) · Privacy", linking the
+  source repository and the privacy page.
+
+**Search and link previews**
+
+- The homepage description names the document types, the free 3-round trial and the $19 price.
+
+**User Manual**
+
+- The welcome screen screenshots show the new layout.
+
+### Verification
+- `node tools/release-check.mjs` (all stages).
+- Welcome screen viewed at 1366×650 in dark mode and 1920×960 in light mode. At 1366×650 the
+  whole screen fits without horizontal scrolling, the start button opens Setup 1, and the
+  "How the hive works" label opens its explanation.
+
+### Files changed
+`index.html`, `style.css`, `screenshots/screenshot_welcome_dark.png`,
+`screenshots/screenshot_welcome_light.png`, `docs/WaxFrame_Backlog_Master_v374.txt` (renamed from
+v373), plus the routine stamp sweep.
+
+### Rollback
+Revert this commit.
+
+---
+
 ## v3.63.609 — Mistral prices are read from the HTML pricing page
 
 **Released:** 2026-11-29

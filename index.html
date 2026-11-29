@@ -1,6 +1,6 @@
 <!-- ============================================================
      WaxFrame — index.html
-     Build: 20261129-001
+     Build: 20261129-002
      Author: WeirDave (R David Paine III) | License: AGPL-3.0
      GitHub: github.com/WeirDave/WaxFrame-Professional
      ============================================================ -->
@@ -64,22 +64,22 @@
     });
   })();
   </script>
-  <meta name="waxframe-build" content="v3.63.609 Pro | Build:  20261129-001">
+  <meta name="waxframe-build" content="v3.63.610 Pro | Build:  20261129-002">
   <title>WaxFrame — Multi-AI Document Refinement in Your Browser</title>
-  <meta name="description" content="A local-first multi-AI tool where Worker Bees review and refine your documents in iterative rounds. No account database, no install, air-gap capable.">
+  <meta name="description" content="Have several AIs review your résumé, proposal or report, round by round. Free 3-round trial, then $19 once. No subscription, no account, open source.">
   <meta name="keywords" content="AI document refinement, multi-AI writing tool, browser-based AI editor, self-hosted AI writing tool, no subscription AI writer">
   <link rel="canonical" href="https://waxframe.com/">
   <meta property="og:title" content="WaxFrame — Multi-AI Document Refinement in Your Browser">
-  <meta property="og:description" content="A local-first multi-AI tool where Worker Bees review and refine your documents in iterative rounds. No account database, no install, air-gap capable.">
+  <meta property="og:description" content="Have several AIs review your résumé, proposal or report, round by round. Free 3-round trial, then $19 once. No subscription, no account, open source.">
   <meta property="og:url" content="https://waxframe.com/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="WaxFrame — Multi-AI Document Refinement in Your Browser">
-  <meta name="twitter:description" content="A local-first multi-AI tool where Worker Bees review and refine your documents in iterative rounds. No account database, no install, air-gap capable.">
+  <meta name="twitter:description" content="Have several AIs review your résumé, proposal or report, round by round. Free 3-round trial, then $19 once. No subscription, no account, open source.">
   <meta name="twitter:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <link rel="icon" type="image/png" href="images/Waxframe_logo_v19.png">
-  <link rel="stylesheet" href="style.css?v=3.63.609">
+  <link rel="stylesheet" href="style.css?v=3.63.610">
 
   <!-- ============================================================
        Structured data (JSON-LD) — SoftwareApplication
@@ -118,7 +118,7 @@
     "applicationSubCategory": "DocumentEditor",
     "operatingSystem": "Web Browser (Chrome, Firefox, Edge, Safari)",
     "browserRequirements": "Desktop browser, 1366x600 minimum window size",
-    "softwareVersion": "3.63.609",
+    "softwareVersion": "3.63.610",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "image": "https://waxframe.com/images/WaxFrame_Social_Card_v1.png",
     "screenshot": "https://waxframe.com/images/WaxFrame_Social_Card_v1.png",
@@ -178,7 +178,7 @@
         <img src="images/WaxFrame_Worker_Bee_v2.png" alt="Bee" class="welcome-bee-fly">
       </div>
       <div class="welcome-brand">
-        <h1>WaxFrame</h1>
+        <div class="welcome-brand-name">WaxFrame</div>
         <p>Many minds, one refined result.</p>
         <span class="app-version-stamp"></span>
       </div>
@@ -195,10 +195,26 @@
          (added in v3.63.172) so the wording is now accurate AND reachable.
          The startQuickStartFromWelcome() helper and .pitch-quickstart-btn
          CSS were deleted at the same time. -->
-    <p class="welcome-offer">Free 3-round trial, no signup. Then <strong>$19 once</strong>. No subscription.</p>
+    <!-- The first screen reads headline → price → button, so what WaxFrame
+         is and what it costs are both on screen before any longer text. -->
+    <div class="welcome-lead">
+      <h1 class="welcome-headline">Have several AIs review your document, round by round.</h1>
+      <p class="welcome-audience">For résumés, cover letters, proposals and reports.</p>
+      <p class="welcome-offer">Free 3-round trial, no signup. Then <strong>$19 once</strong>. No subscription.</p>
+    </div>
+
+    <button title="Begin first-time setup — set up your hive" class="btn btn-lg btn-accent btn-cta" data-action="call" data-fn="goToScreen" data-arg="screen-bees">
+      <img src="images/WaxFrame_Worker_Bee_v2.png" class="bee-btn-img">
+      Let's get started →
+    </button>
 
     <div class="welcome-pitch">
-      <p><button class="goal-info-btn welcome-info-inline welcome-info-lead" data-action="modal-open" data-target="infoHowItWorksModal" title="How the hive works"><img src="images/WaxFrame_InfoButton_v1.png" alt="ⓘ" class="info-btn-img-lg"></button>WaxFrame puts multiple AI assistants to work on your document. <strong>Start from scratch</strong> and we'll generate a draft — or <strong>bring an existing document</strong> to refine. Either way, the <strong>Builder</strong> writes and revises while the <strong>Reviewers</strong> give specific, numbered suggestions. Round by round it improves; you're done when <strong>all your reviewers agree</strong> the document is at its best. Your free trial includes <strong>3 rounds</strong> on purpose — the <strong>Chocolate Chip Cookies</strong> template (Menu → 📋 Template - Use) converged by round 3 in every one of 11 test runs while we were sizing the trial, so you can see the whole cycle start to finish before spending a dime.</p>
+      <ol class="welcome-steps">
+        <li><strong>Bring a document</strong>, or start from scratch and get a draft.</li>
+        <li>Your <strong>Reviewers</strong> each give specific, numbered suggestions.</li>
+        <li>The <strong>Builder</strong> rewrites it. Run rounds until the hive agrees it's done.</li>
+      </ol>
+      <p class="welcome-how"><button class="goal-info-btn welcome-info-inline welcome-info-lead" data-action="modal-open" data-target="infoHowItWorksModal" title="How the hive works"><img src="images/WaxFrame_InfoButton_v1.png" alt="ⓘ" class="info-btn-img-lg"></button><span class="welcome-how-label" data-action="modal-open" data-target="infoHowItWorksModal">How the hive works</span></p>
     </div>
 
     <!-- v3.63.146 — Cost-reality callout. Defuses "API key sounds expensive"
@@ -215,12 +231,9 @@
       </div>
     </div>
 
-    <p class="welcome-menu-hint">New here? Start with the <a href="start-here.html" target="_blank" rel="noopener noreferrer" class="link-accent"><strong>Start Here guide</strong></a>, or open the <strong>Menu</strong> for the User Manual, API setup guide, and more. <button class="goal-info-btn welcome-info-inline" data-action="modal-open" data-target="infoMenuModal" title="What's in the Menu?"><img src="images/WaxFrame_InfoButton_v1.png" alt="ⓘ" class="info-btn-img-lg"></button></p>
+    <p class="welcome-trust">No account · No tracking · <a href="https://github.com/WeirDave/WaxFrame-Professional" target="_blank" rel="noopener noreferrer" class="link-accent">Open source (AGPL-3.0)</a> · <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="link-accent">Privacy</a></p>
 
-    <button title="Begin first-time setup — set up your hive" class="btn btn-lg btn-accent btn-cta" data-action="call" data-fn="goToScreen" data-arg="screen-bees">
-      <img src="images/WaxFrame_Worker_Bee_v2.png" class="bee-btn-img">
-      Let's get started →
-    </button>
+    <p class="welcome-menu-hint">New here? Start with the <a href="start-here.html" target="_blank" rel="noopener noreferrer" class="link-accent"><strong>Start Here guide</strong></a>, or open the <strong>Menu</strong> for the User Manual, API setup guide, and more. <button class="goal-info-btn welcome-info-inline" data-action="modal-open" data-target="infoMenuModal" title="What's in the Menu?"><img src="images/WaxFrame_InfoButton_v1.png" alt="ⓘ" class="info-btn-img-lg"></button></p>
 
     <div class="theme-toggle">
       <button class="theme-opt" data-theme="light" data-action="theme-set" title="Light mode">☀️ Light</button>
@@ -3498,7 +3511,7 @@
      above the minimum" (green) and "✗ Below minimum by N px wide" /
      "✗ Below minimum by M px tall" (red) so the user sees exactly
      which dimension is the problem. -->
-<script src="js/min-screen-viewport.js?v=3.63.609"></script>
+<script src="js/min-screen-viewport.js?v=3.63.610"></script>
 
 <!-- Mobile not supported overlay — but a funnel landing, not a wall.
      Mobile visitors landing on index.html from search results get a
@@ -3590,36 +3603,36 @@
      (and the only Add-Bookmark JS API was killed by browsers years
      ago for security reasons). Falls back to clipboard copy + a
      short instruction toast if navigator.share isn't available. -->
-<script src="js/mobile-share.js?v=3.63.609"></script>
+<script src="js/mobile-share.js?v=3.63.610"></script>
 
 <!-- Self-hosted file ingestion libraries (v3.25.0) — boot-loaded so air-gap deployments work end-to-end with no CDN dependency. ~3.4MB total. -->
 <!-- v3.63.393 — Hybrid pdf.js loader. Runtime-detects http(s):// vs file:// and dispatches
      to either the ESM 4.10.38 build (hosted, library-level CVE-2024-4367 fix) or the UMD
      3.11.174 build (portable file://, runtime mitigation via isEvalSupported:false). See
      js/pdf-loader-bootstrap.js for the full reasoning. -->
-<script src="js/pdf-loader-bootstrap.js?v=3.63.609"></script>
-<script src="lib/mammoth.browser.min.js?v=3.63.609"></script>
-<script src="lib/jszip.min.js?v=3.63.609"></script>
-<script src="lib/xlsx.full.min.js?v=3.63.609"></script>
-<script src="lib/docx.min.js?v=3.63.609"></script>
-<script src="js/version.js?v=3.63.609"></script>
-<script src="js/update-check.js?v=3.63.609"></script>
-<script src="js/storage.js?v=3.63.609"></script>
-<script src="js/theme.js?v=3.63.609"></script>
-<script src="js/audio.js?v=3.63.609"></script>
-<script src="js/scenes.js?v=3.63.609"></script>
-<script src="js/wf-debug.js?v=3.63.609"></script>
-<script src="js/provider-models.js?v=3.63.609"></script>
-<script src="js/provider-catalog.js?v=3.63.609"></script>
-<script src="js/api.js?v=3.63.609"></script>
-<script src="js/templates.js?v=3.63.609"></script>
-<script src="js/api-links.js?v=3.63.609"></script>
-<script src="js/prompts.js?v=3.63.609"></script>
-<script src="js/pricing-renderer.js?v=3.63.609"></script>
-<script src="js/session-spend.js?v=3.63.609"></script>
-<script src="js/app.js?v=3.63.609"></script>
-<script src="js/helper-handlers.js?v=3.63.609"></script>
-<script src="js/app-bootstrap.js?v=3.63.609"></script>
+<script src="js/pdf-loader-bootstrap.js?v=3.63.610"></script>
+<script src="lib/mammoth.browser.min.js?v=3.63.610"></script>
+<script src="lib/jszip.min.js?v=3.63.610"></script>
+<script src="lib/xlsx.full.min.js?v=3.63.610"></script>
+<script src="lib/docx.min.js?v=3.63.610"></script>
+<script src="js/version.js?v=3.63.610"></script>
+<script src="js/update-check.js?v=3.63.610"></script>
+<script src="js/storage.js?v=3.63.610"></script>
+<script src="js/theme.js?v=3.63.610"></script>
+<script src="js/audio.js?v=3.63.610"></script>
+<script src="js/scenes.js?v=3.63.610"></script>
+<script src="js/wf-debug.js?v=3.63.610"></script>
+<script src="js/provider-models.js?v=3.63.610"></script>
+<script src="js/provider-catalog.js?v=3.63.610"></script>
+<script src="js/api.js?v=3.63.610"></script>
+<script src="js/templates.js?v=3.63.610"></script>
+<script src="js/api-links.js?v=3.63.610"></script>
+<script src="js/prompts.js?v=3.63.610"></script>
+<script src="js/pricing-renderer.js?v=3.63.610"></script>
+<script src="js/session-spend.js?v=3.63.610"></script>
+<script src="js/app.js?v=3.63.610"></script>
+<script src="js/helper-handlers.js?v=3.63.610"></script>
+<script src="js/app-bootstrap.js?v=3.63.610"></script>
 
 <!-- WaxFrame Finish Animation -->
 <div id="hiveFinishOverlay" class="hive-finish-overlay" aria-hidden="true">
