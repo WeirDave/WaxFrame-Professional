@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v374
+WaxFrame Backlog Master v375
 2026-11-29
 
 ABOUT THIS DOCUMENT
@@ -26,13 +26,18 @@ ships.
 
 
 
+v375 — SAMPLE RUN ON THE WELCOME SCREEN (v3.63.611).
+
+Shipped: "See a sample run" on the welcome screen opens a four-step read-only walkthrough of a
+recorded run (#sampleRunModal in index.html, js/sample-run.js). Open:
+  1. Visitors on windows narrower than 1366 or shorter than 600, phones included, cannot reach the
+     sample: the minimum-window notice (#minScreenOverlay) covers the app.
+
 v374 — WELCOME SCREEN LEADS WITH PURPOSE AND PRICE (v3.63.610).
 
 Shipped: headline, start button above the text, three steps and a trust line on the welcome
 screen, and a new homepage description. Open:
-  1. Let a visitor see a sample run before adding any API key. Setup 1 asks for two AIs with keys
-     before anything can be seen.
-  2. The site shows no user quotes. Publish them only with the author's permission.
+  1. The site shows no user quotes. Publish them only with the author's permission.
 
 v373 — MISTRAL PRICE PARSER READS THE HTML PAGE (v3.63.609).
 

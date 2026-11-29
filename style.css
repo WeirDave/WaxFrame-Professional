@@ -1,6 +1,6 @@
 /* =============================================================
    WaxFrame — style.css
-   Build: 20261129-002
+   Build: 20261129-003
    Author: WeirDave (R David Paine III) | License: AGPL-3.0
    ============================================================= */
 
@@ -820,6 +820,193 @@ body.helper-body .page-main {
   text-align: center;
   margin: 0;
 }
+
+/* Start button with the sample-run link under it. The link is plain text so
+   it does not compete with the button. */
+.welcome-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+.welcome-sample {
+  color: var(--text-dim);
+  font-size: var(--fs-13);
+  margin: 0;
+}
+.welcome-sample-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.welcome-sample-link:hover { color: var(--text); }
+
+/* ══════════════════════════════════════
+   SAMPLE RUN — read-only walkthrough opened from the welcome screen.
+   Header, step tabs and footer stay put; only .sample-body scrolls, so
+   the forward button is always on screen.
+══════════════════════════════════════ */
+.finish-modal.sample-modal {
+  max-width: var(--modal-w-lg);
+  /* One height for all four steps, so the footer buttons do not move. */
+  height: min(680px /* out-of-scale */, calc(100vh - 2 * var(--space-24)));
+  margin: auto;
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+  text-align: left;
+  overflow: hidden;
+}
+.sample-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24) var(--space-10);
+  flex-shrink: 0;
+}
+.sample-sub {
+  color: var(--text-dim);
+  font-size: var(--fs-13);
+  margin: var(--space-4) 0 0;
+}
+.sample-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  padding: 0 var(--space-24) var(--space-10);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sample-step-tab {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-12);
+  font-family: var(--font);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.sample-step-tab:hover { border-color: var(--accent); color: var(--accent); }
+.sample-step-tab.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--text);
+}
+.sample-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-14) var(--space-24) var(--space-16);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+.sample-lead {
+  color: var(--text);
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  margin: 0 0 var(--space-10);
+}
+.sample-doc {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-14) var(--space-16);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-14);
+  line-height: 1.65;
+}
+.sample-brief-title {
+  color: var(--text);
+  font-size: var(--fs-14);
+  font-weight: 700;
+  margin: var(--space-16) 0 var(--space-6);
+}
+.sample-brief {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-4) var(--space-14);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  margin: 0;
+}
+.sample-brief dt { color: var(--text); font-weight: 700; }
+.sample-brief dd { color: var(--text-dim); margin: 0; }
+.sample-reviewers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.sample-reviewer {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-10) var(--space-14);
+}
+.sample-reviewer-name {
+  color: var(--text);
+  font-size: var(--fs-14);
+  font-weight: 800;
+  margin: 0 0 var(--space-6);
+}
+.sample-reviewer-role {
+  color: var(--accent);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  margin-left: var(--space-6);
+}
+.sample-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  color: var(--text-dim);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  margin: 0;
+  padding-left: var(--space-18);
+  overflow-wrap: anywhere;
+}
+.sample-after {
+  color: var(--text-dim);
+  font-size: var(--fs-13);
+  line-height: 1.55;
+  margin: var(--space-10) 0 0;
+}
+.sample-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-10) var(--space-24) var(--space-14);
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+  flex-shrink: 0;
+}
+.sample-footer .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+.sample-footer-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.sample-price {
+  color: var(--text-dim);
+  font-size: var(--fs-13);
+  margin: 0;
+}
+.sample-price strong { color: var(--accent); }
 
 .welcome-pitch {
   text-align: center;
@@ -1651,7 +1838,7 @@ body.helper-body .page-main {
    anything shorter still. Windows 761px and taller are unchanged. */
 @media (max-height: 760px) {
   .welcome-inner {
-    padding: var(--space-10) var(--space-32);
+    padding: var(--space-6) var(--space-32);
     gap: var(--space-10);
   }
   .welcome-logo-anim { width: 72px; height: 72px; }
@@ -1663,6 +1850,8 @@ body.helper-body .page-main {
   .welcome-lead { gap: var(--space-4); }
   .welcome-pitch { font-size: var(--fs-13); line-height: 1.5; }
   .welcome-audience, .welcome-offer, .welcome-trust { font-size: var(--fs-13); }
+  .welcome-start { gap: var(--space-4); }
+  .welcome-sample { font-size: var(--fs-12); }
   .welcome-cost-callout { padding: var(--space-8) var(--space-12); margin: 0; }
   .welcome-menu-hint { font-size: var(--fs-12); }
 }

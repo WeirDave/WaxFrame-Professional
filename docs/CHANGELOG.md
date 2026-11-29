@@ -1,5 +1,52 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.611 — See a sample run from the welcome screen, no API key needed
+
+**Released:** 2026-11-29
+**Build:** 20261129-003
+
+### What changed
+
+**Welcome screen**
+
+- **Sample run.** "See a sample run" under "Let's get started" opens a read-only walkthrough of a
+  recorded run in four steps: "Starting draft", "Suggestions", "Revised document" and "What
+  changed". The last step has the "Start your free trial" button, which opens Setup 1, and the
+  $19 price. "Close", the Escape key and a click outside the window return to the welcome screen.
+- **The recorded run.** Four AIs (ChatGPT, Claude, Gemini and Grok, with ChatGPT also the Builder)
+  working on a product description for a made-up houseplant company. The draft, the 12 Round 1
+  suggestions and the Round 1 document are copied word for word from the run's transcript and
+  checkpoint. The walkthrough also states how the run stood at Round 5.
+- The sample is part of the page: it reads and writes no session, trial or license data and makes
+  no requests.
+- Short windows (760 px tall or less) have slightly less space above and below the welcome screen,
+  so it still fits at 1366×650.
+
+**User Manual**
+
+- The setup section describes the sample run, and the welcome screen screenshots show the link.
+
+### Verification
+- `node tools/release-check.mjs` (all stages).
+- Walkthrough opened in a browser profile with no saved data at 1366×650 in dark and light mode,
+  and at 1366×600 and 1920×960. At 1366×650 the welcome screen fits without scrolling.
+- While the sample was opened, stepped through and closed: no localStorage or IndexedDB writes, no
+  change to stored values or the trial round count, no network requests and no Content Security
+  Policy violations.
+- The text in the walkthrough was generated from the recording and checked against both the
+  transcript and the checkpoint.
+
+### Files changed
+`index.html`, `style.css`, `js/sample-run.js` (new), `waxframe-user-manual.html`,
+`screenshots/screenshot_welcome_dark.png`, `screenshots/screenshot_welcome_light.png`,
+`docs/WaxFrame_Rules_Reference.txt`, `docs/WaxFrame_Backlog_Master_v375.txt` (renamed from v374),
+plus the routine stamp sweep.
+
+### Rollback
+Revert this commit.
+
+---
+
 ## v3.63.610 — Welcome screen leads with what WaxFrame does and what it costs
 
 **Released:** 2026-11-29

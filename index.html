@@ -1,6 +1,6 @@
 <!-- ============================================================
      WaxFrame — index.html
-     Build: 20261129-002
+     Build: 20261129-003
      Author: WeirDave (R David Paine III) | License: AGPL-3.0
      GitHub: github.com/WeirDave/WaxFrame-Professional
      ============================================================ -->
@@ -64,7 +64,7 @@
     });
   })();
   </script>
-  <meta name="waxframe-build" content="v3.63.610 Pro | Build:  20261129-002">
+  <meta name="waxframe-build" content="v3.63.611 Pro | Build:  20261129-003">
   <title>WaxFrame — Multi-AI Document Refinement in Your Browser</title>
   <meta name="description" content="Have several AIs review your résumé, proposal or report, round by round. Free 3-round trial, then $19 once. No subscription, no account, open source.">
   <meta name="keywords" content="AI document refinement, multi-AI writing tool, browser-based AI editor, self-hosted AI writing tool, no subscription AI writer">
@@ -79,7 +79,7 @@
   <meta name="twitter:description" content="Have several AIs review your résumé, proposal or report, round by round. Free 3-round trial, then $19 once. No subscription, no account, open source.">
   <meta name="twitter:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <link rel="icon" type="image/png" href="images/Waxframe_logo_v19.png">
-  <link rel="stylesheet" href="style.css?v=3.63.610">
+  <link rel="stylesheet" href="style.css?v=3.63.611">
 
   <!-- ============================================================
        Structured data (JSON-LD) — SoftwareApplication
@@ -118,7 +118,7 @@
     "applicationSubCategory": "DocumentEditor",
     "operatingSystem": "Web Browser (Chrome, Firefox, Edge, Safari)",
     "browserRequirements": "Desktop browser, 1366x600 minimum window size",
-    "softwareVersion": "3.63.610",
+    "softwareVersion": "3.63.611",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "image": "https://waxframe.com/images/WaxFrame_Social_Card_v1.png",
     "screenshot": "https://waxframe.com/images/WaxFrame_Social_Card_v1.png",
@@ -203,10 +203,13 @@
       <p class="welcome-offer">Free 3-round trial, no signup. Then <strong>$19 once</strong>. No subscription.</p>
     </div>
 
-    <button title="Begin first-time setup — set up your hive" class="btn btn-lg btn-accent btn-cta" data-action="call" data-fn="goToScreen" data-arg="screen-bees">
-      <img src="images/WaxFrame_Worker_Bee_v2.png" class="bee-btn-img">
-      Let's get started →
-    </button>
+    <div class="welcome-start">
+      <button title="Begin first-time setup — set up your hive" class="btn btn-lg btn-accent btn-cta" data-action="call" data-fn="goToScreen" data-arg="screen-bees">
+        <img src="images/WaxFrame_Worker_Bee_v2.png" class="bee-btn-img">
+        Let's get started →
+      </button>
+      <p class="welcome-sample"><button type="button" class="welcome-sample-link" title="Watch a recorded run — nothing to set up" data-action="call" data-fn="openSampleRun">See a sample run</button> · no API key needed</p>
+    </div>
 
     <div class="welcome-pitch">
       <ol class="welcome-steps">
@@ -2976,6 +2979,106 @@
   </div>
 </div>
 
+<!-- WELCOME — SAMPLE RUN (read-only)
+     One recorded run, copied word for word: the starting draft, the Round 1
+     reviewer suggestions, the Builder's Round 1 document, and a word-level
+     redline between the two documents.
+     Fernbox is a made-up company. The walkthrough reads and writes no session,
+     trial or license data and makes no requests. Controls: js/sample-run.js. -->
+<div class="finish-modal-overlay sample-overlay" id="sampleRunModal" data-action="modal-backdrop-close">
+  <div class="finish-modal sample-modal" role="dialog" aria-modal="true" aria-labelledby="sampleRunTitle">
+    <div class="sample-header">
+      <div>
+        <h2 class="finish-modal-title" id="sampleRunTitle">Sample run</h2>
+        <p class="sample-sub">A real recorded run on a short product description. Fernbox is a made-up company.</p>
+      </div>
+      <button type="button" class="finish-modal-cancel" data-action="call" data-fn="closeSampleRun" title="Close the sample run">Close</button>
+    </div>
+    <div class="sample-steps">
+      <button type="button" class="sample-step-tab" data-action="call" data-fn="showSampleStep" data-arg="1">1 · Starting draft</button>
+      <button type="button" class="sample-step-tab" data-action="call" data-fn="showSampleStep" data-arg="2">2 · Suggestions</button>
+      <button type="button" class="sample-step-tab" data-action="call" data-fn="showSampleStep" data-arg="3">3 · Revised document</button>
+      <button type="button" class="sample-step-tab" data-action="call" data-fn="showSampleStep" data-arg="4">4 · What changed</button>
+    </div>
+    <div class="sample-body" id="sampleRunBody">
+
+      <section class="sample-panel" data-sample-panel="1">
+        <p class="sample-lead">The draft that went in: <strong>216 words</strong>.</p>
+        <div class="sample-doc" id="sampleRunDraft">Fernbox is a houseplant subscription service that delivers plants to your door every month. We believe that everyone should be able to enjoy the benefits of having plants in their home, and our mission is to make plant ownership easy and accessible for everyone, no matter their experience level. Each month, you will receive a carefully curated selection of plants that are hand-picked by our team of experts. Our plants are sourced from the best growers and are guaranteed to arrive healthy and happy. We also include detailed care instructions with every box so that you know exactly how to take care of your new plants. Whether you are a seasoned plant parent or a complete beginner, Fernbox has something for everyone. Our flexible subscription options mean that you can choose the plan that works best for you, and you can cancel at any time with no questions asked. Plants have been shown to improve air quality, reduce stress, and boost your mood, and we want to help you bring more greenery into your life. Join the thousands of happy customers who have already transformed their homes with Fernbox. Sign up today and get started on your plant journey. We cannot wait to help you grow. With Fernbox, a greener home is just a click away.</div>
+        <h3 class="sample-brief-title">What every AI was told</h3>
+        <dl class="sample-brief">
+          <dt>Target audience</dt>
+          <dd>Prospective customers browsing the Fernbox landing page — plant-curious, mostly beginners.</dd>
+          <dt>Desired outcome</dt>
+          <dd>Reader signs up for a subscription. Copy is tight, specific, and credible — not generic marketing filler.</dd>
+          <dt>Scope</dt>
+          <dd>Keep the real offering intact: monthly delivery, curated plants chosen by staff, care instructions in every box, flexible plans, cancel anytime. Do not invent prices, customer counts, or guarantees. Cut cliché and vagueness.</dd>
+          <dt>Tone &amp; voice</dt>
+          <dd>Warm, plainspoken, confident. No corporate filler.</dd>
+        </dl>
+      </section>
+
+      <section class="sample-panel is-hidden" data-sample-panel="2">
+        <p class="sample-lead">Round 1: four AIs read the draft separately and returned <strong>12 numbered suggestions</strong>.</p>
+        <div class="sample-reviewers">
+          <article class="sample-reviewer">
+            <h4 class="sample-reviewer-name">Grok</h4>
+            <ol class="sample-suggestions">
+              <li>Line 2-4: Change "We believe that everyone should be able to enjoy the benefits of having plants in their home, and our mission is to make plant ownership easy and accessible for everyone, no matter their experience level" to "Our mission is to make plant ownership easy and accessible for everyone, no matter their experience level" to remove vague belief statement and tighten focus.</li>
+              <li>Line 9-10: Change "Whether you are a seasoned plant parent or a complete beginner, Fernbox has something for everyone" to "Whether you're a beginner or seasoned plant parent, there's a plan for you" to eliminate repetition of "everyone" and align with target audience emphasis on beginners.</li>
+              <li>Line 13-15: Change "Plants have been shown to improve air quality, reduce stress, and boost your mood, and we want to help you bring more greenery into your life. Join the thousands of happy customers who have already transformed their homes with Fernbox" to "Plants improve air quality, reduce stress, and boost mood. Join customers who've transformed their homes with Fernbox" to cut cliché phrasing, unsupported claim of "thousands," and generic "we want to help" while preserving benefits.</li>
+            </ol>
+          </article>
+          <article class="sample-reviewer">
+            <h4 class="sample-reviewer-name">Claude</h4>
+            <ol class="sample-suggestions">
+              <li>Line 1: Delete "We believe that everyone should be able to enjoy the benefits of having plants in their home, and our mission is to make plant ownership easy and accessible for everyone, no matter their experience level" — this is generic filler that restates what the service already implies.</li>
+              <li>Line 1: Delete "Join the thousands of happy customers who have already transformed their homes with Fernbox" — this claims a specific customer count the constraints forbid inventing.</li>
+              <li>Line 1: Delete "Plants have been shown to improve air quality, reduce stress, and boost your mood, and we want to help you bring more greenery into your life" — this is generic benefit-of-plants content that prospective plant buyers already know; replace space with concrete detail about what makes the curation or selection distinctive.</li>
+            </ol>
+          </article>
+          <article class="sample-reviewer">
+            <h4 class="sample-reviewer-name">ChatGPT <span class="sample-reviewer-role">also the Builder</span></h4>
+            <ol class="sample-suggestions">
+              <li>Line 1, Current Document: Remove “guaranteed to arrive healthy and happy” because the scope says not to invent guarantees.</li>
+              <li>Line 1, Current Document: Remove “Join the thousands of happy customers” because the scope says not to invent customer counts.</li>
+              <li>Line 1, Current Document: Replace broad claims like “make plant ownership easy and accessible for everyone” and “has something for everyone” with specific subscription details already listed, such as monthly curated plants, care instructions, flexible plans, and cancel-anytime terms.</li>
+            </ol>
+          </article>
+          <article class="sample-reviewer">
+            <h4 class="sample-reviewer-name">Gemini</h4>
+            <ol class="sample-suggestions">
+              <li>Line 1: Change "Our plants are sourced from the best growers and are guaranteed to arrive healthy and happy." to "Our plants are sourced from the best growers and arrive healthy."</li>
+              <li>Line 1: Change "Join the thousands of happy customers who have already transformed their homes with Fernbox." to "Join the happy customers who have already transformed their homes with Fernbox."</li>
+              <li>Line 1: Change "We believe that everyone should be able to enjoy the benefits of having plants in their home, and our mission is to make plant ownership easy and accessible for everyone, no matter their experience level." to "We make plant ownership easy and accessible for everyone, no matter your experience level."</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <section class="sample-panel is-hidden" data-sample-panel="3">
+        <p class="sample-lead">The Builder (ChatGPT) read the suggestions and rewrote the document: <strong>216 words down to 86</strong>.</p>
+        <div class="sample-doc" id="sampleRunRevised">Fernbox is a houseplant subscription service that delivers plants to your door every month. Each month, you receive a carefully curated selection of plants hand-picked by our team, with detailed care instructions in every box so you know how to care for your new plants. Our flexible subscription options let you choose the plan that works best for you, and you can cancel at any time. Whether you're a beginner or a seasoned plant parent, there's a plan for you. Sign up today and get started.</div>
+      </section>
+
+      <section class="sample-panel is-hidden" data-sample-panel="4">
+        <p class="sample-lead">Round 1 against the starting draft: <del class="wf-dw-del">struck through</del> was removed, <ins class="wf-dw-ins">highlighted</ins> was added.</p>
+        <div class="sample-doc" id="sampleRunDiff">Fernbox is a houseplant subscription service that delivers plants to your door every month. <del class="wf-dw-del">We believe that everyone should be able to enjoy the benefits of having plants in their home, and our mission is to make plant ownership easy and accessible for everyone, no matter their experience level.</del> Each month, you <del class="wf-dw-del">will</del> receive a carefully curated selection of plants <del class="wf-dw-del">that are</del> hand-picked by our team<ins class="wf-dw-ins">, with</ins> <del class="wf-dw-del">of experts. Our plants are sourced from the best growers and are guaranteed to arrive healthy and happy. We also include</del> detailed care instructions <del class="wf-dw-del">with</del> <ins class="wf-dw-ins">in</ins> every box so <del class="wf-dw-del">that you know exactly how to take care of</del> <ins class="wf-dw-ins">you know how to care for</ins> your new plants. <del class="wf-dw-del">Whether you are a seasoned plant parent or a complete beginner, Fernbox has something for everyone.</del> Our flexible subscription options <del class="wf-dw-del">mean that you can</del> <ins class="wf-dw-ins">let you</ins> choose the plan that works best for you, and you can cancel at any time<ins class="wf-dw-ins">. Whether you're a beginner or a seasoned plant parent, there's a plan for you.</ins> <del class="wf-dw-del">with no questions asked. Plants have been shown to improve air quality, reduce stress, and boost your mood, and we want to help you bring more greenery into your life. Join the thousands of happy customers who have already transformed their homes with Fernbox.</del> Sign up today and get started<ins class="wf-dw-ins">.</ins> <del class="wf-dw-del">on your plant journey. We cannot wait to help you grow. With Fernbox, a greener home is just a click away.</del></div>
+        <p class="sample-after">The run did not stop at Round 1. By Round 5, three of the four AIs answered “No changes needed” and the document was 41 words. Along the way, the person running it chose between competing wordings for three sentences.</p>
+      </section>
+
+    </div>
+    <div class="sample-footer">
+      <button type="button" class="btn" id="sampleRunBack" data-action="call" data-fn="stepSampleRun" data-arg="-1">← Back</button>
+      <div class="sample-footer-end">
+        <p class="sample-price is-hidden" id="sampleRunPrice">Free 3-round trial, no signup. Then <strong>$19 once</strong>. No subscription.</p>
+        <button type="button" class="btn btn-accent" id="sampleRunNext" data-action="call" data-fn="stepSampleRun" data-arg="1">Next →</button>
+        <button type="button" class="btn btn-accent is-hidden" id="sampleRunTrial" data-action="call" data-fn="startTrialFromSample">Start your free trial →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- WELCOME — HOW THE HIVE WORKS -->
 <div class="finish-modal-overlay" id="infoHowItWorksModal" data-action="modal-backdrop-close">
   <div class="finish-modal goal-info-modal">
@@ -3511,7 +3614,7 @@
      above the minimum" (green) and "✗ Below minimum by N px wide" /
      "✗ Below minimum by M px tall" (red) so the user sees exactly
      which dimension is the problem. -->
-<script src="js/min-screen-viewport.js?v=3.63.610"></script>
+<script src="js/min-screen-viewport.js?v=3.63.611"></script>
 
 <!-- Mobile not supported overlay — but a funnel landing, not a wall.
      Mobile visitors landing on index.html from search results get a
@@ -3603,36 +3706,37 @@
      (and the only Add-Bookmark JS API was killed by browsers years
      ago for security reasons). Falls back to clipboard copy + a
      short instruction toast if navigator.share isn't available. -->
-<script src="js/mobile-share.js?v=3.63.610"></script>
+<script src="js/mobile-share.js?v=3.63.611"></script>
 
 <!-- Self-hosted file ingestion libraries (v3.25.0) — boot-loaded so air-gap deployments work end-to-end with no CDN dependency. ~3.4MB total. -->
 <!-- v3.63.393 — Hybrid pdf.js loader. Runtime-detects http(s):// vs file:// and dispatches
      to either the ESM 4.10.38 build (hosted, library-level CVE-2024-4367 fix) or the UMD
      3.11.174 build (portable file://, runtime mitigation via isEvalSupported:false). See
      js/pdf-loader-bootstrap.js for the full reasoning. -->
-<script src="js/pdf-loader-bootstrap.js?v=3.63.610"></script>
-<script src="lib/mammoth.browser.min.js?v=3.63.610"></script>
-<script src="lib/jszip.min.js?v=3.63.610"></script>
-<script src="lib/xlsx.full.min.js?v=3.63.610"></script>
-<script src="lib/docx.min.js?v=3.63.610"></script>
-<script src="js/version.js?v=3.63.610"></script>
-<script src="js/update-check.js?v=3.63.610"></script>
-<script src="js/storage.js?v=3.63.610"></script>
-<script src="js/theme.js?v=3.63.610"></script>
-<script src="js/audio.js?v=3.63.610"></script>
-<script src="js/scenes.js?v=3.63.610"></script>
-<script src="js/wf-debug.js?v=3.63.610"></script>
-<script src="js/provider-models.js?v=3.63.610"></script>
-<script src="js/provider-catalog.js?v=3.63.610"></script>
-<script src="js/api.js?v=3.63.610"></script>
-<script src="js/templates.js?v=3.63.610"></script>
-<script src="js/api-links.js?v=3.63.610"></script>
-<script src="js/prompts.js?v=3.63.610"></script>
-<script src="js/pricing-renderer.js?v=3.63.610"></script>
-<script src="js/session-spend.js?v=3.63.610"></script>
-<script src="js/app.js?v=3.63.610"></script>
-<script src="js/helper-handlers.js?v=3.63.610"></script>
-<script src="js/app-bootstrap.js?v=3.63.610"></script>
+<script src="js/pdf-loader-bootstrap.js?v=3.63.611"></script>
+<script src="lib/mammoth.browser.min.js?v=3.63.611"></script>
+<script src="lib/jszip.min.js?v=3.63.611"></script>
+<script src="lib/xlsx.full.min.js?v=3.63.611"></script>
+<script src="lib/docx.min.js?v=3.63.611"></script>
+<script src="js/version.js?v=3.63.611"></script>
+<script src="js/update-check.js?v=3.63.611"></script>
+<script src="js/storage.js?v=3.63.611"></script>
+<script src="js/theme.js?v=3.63.611"></script>
+<script src="js/audio.js?v=3.63.611"></script>
+<script src="js/scenes.js?v=3.63.611"></script>
+<script src="js/wf-debug.js?v=3.63.611"></script>
+<script src="js/provider-models.js?v=3.63.611"></script>
+<script src="js/provider-catalog.js?v=3.63.611"></script>
+<script src="js/api.js?v=3.63.611"></script>
+<script src="js/templates.js?v=3.63.611"></script>
+<script src="js/api-links.js?v=3.63.611"></script>
+<script src="js/prompts.js?v=3.63.611"></script>
+<script src="js/pricing-renderer.js?v=3.63.611"></script>
+<script src="js/session-spend.js?v=3.63.611"></script>
+<script src="js/app.js?v=3.63.611"></script>
+<script src="js/sample-run.js?v=3.63.611"></script>
+<script src="js/helper-handlers.js?v=3.63.611"></script>
+<script src="js/app-bootstrap.js?v=3.63.611"></script>
 
 <!-- WaxFrame Finish Animation -->
 <div id="hiveFinishOverlay" class="hive-finish-overlay" aria-hidden="true">

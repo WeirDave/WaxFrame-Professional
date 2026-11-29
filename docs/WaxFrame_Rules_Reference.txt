@@ -324,14 +324,14 @@ TEMPLATES (built-in + custom)
 ARCHITECTURE NOTES (load-bearing)
 ====================================================================
 
-- JS lives in js/ (30 files): app.js, app-bootstrap.js, version.js,
+- JS lives in js/ (31 files): app.js, app-bootstrap.js, version.js,
   templates.js, templates-page.js, storage.js, prompts.js, prompt-editor.js,
   provider-catalog.js, provider-models.js, api.js, api-links.js,
   api-details-page.js, audio.js, scenes.js, theme.js, nav-helper.js,
   helper-handlers.js, help-page.js, license-helper.js, wf-debug.js,
   docs-scrollspy.js, docx-export.js, mobile-share.js, min-screen-viewport.js,
   pricing-renderer.js, session-spend.js, update-check.js, pdf-loader.mjs,
-  pdf-loader-bootstrap.js.
+  pdf-loader-bootstrap.js, sample-run.js.
   Since v3.63.562 index.html also loads pricing-renderer.js (for
   window.WFPricing.snapshot, which session-spend.js prices calls
   against; init() returns early off the pricing page, and the main app
