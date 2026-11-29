@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — storage.js
-// Build: 20261129-004
+// Build: 20261129-005
 //
 //  COMPLETE storage layer. All WaxFrame state persistence lives
 //  here as of v3.48.0:
@@ -637,11 +637,11 @@ function _clearPersistenceBrokenBanner() {
         document via createElement + textContent matching a
         strict per-tag schema mirroring consoleLog's output.
      3. Anything outside the schema is dropped silently —
-        unknown tags, javascript:/data: URLs, on* handlers
-        except the strict openConsoleErrorDetail pattern.
+        unknown tags, javascript:/data: URLs, every on* handler.
 
-   Backward-compatible: pre-v3.53.1 backups restore through
-   the same sanitizer with no format change required.
+   Backward-compatible: older backups restore through the same
+   sanitizer. An error arrow saved with an onclick attribute is
+   rewritten to data-cle-id before parsing.
    ============================================================= */
 
 const _CONSOLE_ENTRY_CLASSES = new Set([
@@ -652,19 +652,25 @@ const _CONSOLE_ENTRY_CLASSES = new Set([
   'console-success'
 ]);
 
-// Strict pattern matching the legitimate onclick consoleLog generates:
-//   "openConsoleErrorDetail('cle_<ms-timestamp>_<base36-suffix>')"
-// Any other onclick string is dropped, leaving the button inert.
-const _CONSOLE_ARROW_ONCLICK_RE = /^openConsoleErrorDetail\('cle_\d+_[a-z0-9]+'\)$/;
+// The id consoleLog generates: cle_<ms-timestamp>_<base36-suffix>. Any other
+// value is dropped, leaving the button inert.
+const _CONSOLE_ARROW_ID_RE = /^cle_\d+_[a-z0-9]+$/;
+
+// The error arrow as v3.63.612 and earlier saved it. Only that exact attribute,
+// inside a <button> tag, is matched.
+const _CONSOLE_LEGACY_ARROW_RE = /(<button\b[^<>]*?)\sonclick="openConsoleErrorDetail\('(cle_\d+_[a-z0-9]+)'\)"/g;
 
 function sanitizeConsoleHTML(rawHTML) {
   if (!rawHTML || typeof rawHTML !== 'string') return '';
+  // Rewrite the old arrow attribute as text, before anything parses it: the
+  // CSP reports an inline handler even in the detached document below.
+  const html = rawHTML.replace(_CONSOLE_LEGACY_ARROW_RE, '$1 data-cle-id="$2"');
   // Parse in a detached HTMLDocument. <script>/img-onerror/etc. do NOT
   // execute during DOMParser parsing of a detached document.
   let detached;
   try {
     detached = new DOMParser().parseFromString(
-      `<!DOCTYPE html><body><div id="r">${rawHTML}</div>`,
+      `<!DOCTYPE html><body><div id="r">${html}</div>`,
       'text/html'
     );
   } catch(e) {
@@ -743,25 +749,22 @@ function _sanitizeConsoleChild(node) {
   }
 
   // <button class="console-err-arrow" title="Show raw response"
-  //         onclick="openConsoleErrorDetail('cle_xxx_yyy')">→</button>
+  //         data-cle-id="cle_xxx_yyy">→</button>
   if (tag === 'button') {
     if (node.getAttribute('class') !== 'console-err-arrow') return null;
     const out = document.createElement('button');
     out.className = 'console-err-arrow';
     const title = node.getAttribute('title');
     if (title) out.title = String(title).slice(0, 100); // bound the length
-    // Strict whitelist on onclick. Any other onclick string leaves the
-    // button rendered but inert — which is the right failure mode for
-    // a tampered backup (you can still SEE the entry, you just can't
-    // expand it). Legitimate restored entries reconnect their data via
-    // the cle_xxx_yyy id pattern, but window._consoleErrorData is rebuilt
-    // from scratch each session — the data isn't persisted, so even
-    // legitimate arrow buttons on restored entries hit a no-op handler.
-    // That's a pre-existing limitation, not something this sanitizer
-    // introduced.
-    const onclick = node.getAttribute('onclick') || '';
-    if (_CONSOLE_ARROW_ONCLICK_RE.test(onclick)) {
-      out.setAttribute('onclick', onclick);
+    // Strict whitelist on the id. Any other value leaves the button
+    // rendered but inert — which is the right failure mode for a tampered
+    // backup (you can still SEE the entry, you just can't expand it).
+    // window._consoleErrorData is rebuilt from scratch on each page load and
+    // the raw bodies are not persisted, so after a reload a legitimate
+    // restored arrow finds no data and opens nothing.
+    const cleId = node.getAttribute('data-cle-id') || '';
+    if (_CONSOLE_ARROW_ID_RE.test(cleId)) {
+      out.setAttribute('data-cle-id', cleId);
     }
     out.textContent = '→';
     return out;

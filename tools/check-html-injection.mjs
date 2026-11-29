@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261129-004
+// Build: 20261129-005
 // check-html-injection.mjs — does hostile text in saved state become markup?
 //
 // WaxFrame builds its UI by assigning template literals to .innerHTML. That is
@@ -538,22 +538,77 @@ try {
   check('the old unsalted SHA-256 constant and helper are gone', dev.oldGone === true, dev);
 
   console.log('\n  ▶ The console error arrow works under the strict CSP (audit 2026-11)');
-  const arrow = JSON.parse(await evaluate(`(() => {
-    let opened = 0;
+  // Three arrows: one written by consoleLog, one restored from a session saved
+  // with the current data-cle-id, and one restored from a session saved with
+  // the older onclick attribute. The restore of the last one must not raise a
+  // policy violation, not even from the detached parse inside the sanitiser.
+  const arrow = JSON.parse(await evaluate(`(async () => {
+    const opened = [], violations = [];
+    const onViolation = (e) => violations.push(e.violatedDirective + ' ' + e.lineNumber);
+    document.addEventListener('securitypolicyviolation', onViolation, true);
     const orig = window.openConsoleErrorDetail;
-    window.openConsoleErrorDetail = function () { opened++; };
+    window.openConsoleErrorDetail = function (id) { opened.push(id); };
+    const line = (attr) => '<div class="console-entry console-error"><span>x</span>' +
+      '<button class="console-err-arrow" title="Show raw response" ' + attr + '>→</button></div>';
     const host = document.createElement('div');
-    const b = document.createElement('button');
-    b.className = 'console-err-arrow';
-    b.setAttribute('onclick', "openConsoleErrorDetail('cle_1700000000000_abcd')");
-    host.appendChild(b);
+    host.id = 'liveConsole';
+    const real = document.getElementById('liveConsole');
+    real.id = 'wfRealConsole';
     document.body.appendChild(host);
-    b.click();
+    consoleLog('probe', 'error', { rawJson: '{}' });
+    const liveHTML = host.innerHTML;
+    const liveId = host.querySelector('.console-err-arrow').getAttribute('data-cle-id');
+    host.innerHTML = sanitizeConsoleHTML(
+      liveHTML +
+      line('data-cle-id="cle_1700000000001_new1"') +
+      line('onclick="openConsoleErrorDetail(\\'cle_1700000000002_old1\\')"') +
+      line('data-cle-id="not-an-id"'));
+    host.querySelectorAll('.console-err-arrow').forEach(b => b.click());
+    const restoredHTML = host.innerHTML;
     host.remove();
+    real.id = 'liveConsole';
     window.openConsoleErrorDetail = orig;
-    return JSON.stringify({ opened });
+    await new Promise(r => setTimeout(r, 300));
+    document.removeEventListener('securitypolicyviolation', onViolation, true);
+    return JSON.stringify({ opened, liveId, violations, restoredHTML, liveHTML });
   })()`));
-  check('clicking the arrow opens the detail exactly once', arrow.opened === 1, arrow);
+  check('each well-formed arrow opens its own entry exactly once',
+    JSON.stringify(arrow.opened) === JSON.stringify([arrow.liveId, 'cle_1700000000001_new1', 'cle_1700000000002_old1']), arrow);
+  check('neither the live nor the restored markup carries an onclick attribute',
+    !/onclick/i.test(arrow.liveHTML + arrow.restoredHTML), arrow);
+  check('writing and restoring the arrows raises no policy violation', arrow.violations.length === 0, arrow.violations);
+
+  console.log('\n  ▶ The letter avatar is styled without a style attribute');
+  // makeAiAvatarHTML emits a placeholder that swaps itself for makeAiAvatar's
+  // element. A hostile name goes through it, so escaping is covered here too.
+  const av = JSON.parse(await evaluate(`(async () => {
+    const violations = [];
+    const onViolation = (e) => violations.push(e.violatedDirective + ' ' + e.lineNumber);
+    document.addEventListener('securitypolicyviolation', onViolation, true);
+    const name = 'Zed "><wfinject></wfinject>';
+    const html = makeAiAvatarHTML(name, 24, 'edit-hive-avatar"><wfinject></wfinject>');
+    const direct = document.createElement('div');
+    direct.innerHTML = makeAiAvatarHTML('Quill', 24, 'edit-hive-avatar');
+    document.body.appendChild(direct);
+    const hostile = document.createElement('div');
+    document.body.appendChild(hostile);
+    hostile.innerHTML = html;
+    const ref = makeAiAvatar('Quill', 24, 'edit-hive-avatar');
+    direct.appendChild(ref);
+    const first = direct.firstElementChild;
+    const look = (el) => { const s = getComputedStyle(el); return [s.width, s.height, s.backgroundColor, s.borderRadius, s.fontSize, s.color, s.display].join('|'); };
+    await new Promise(r => setTimeout(r, 300));
+    const out = { placeholderHasStyle: /style=/i.test(html), tag: first.tagName, text: first.textContent,
+      look: look(first), want: look(ref), injected: document.querySelectorAll('wfinject').length,
+      hostileText: hostile.textContent, hostileKids: hostile.children.length, violations };
+    direct.remove(); hostile.remove();
+    document.removeEventListener('securitypolicyviolation', onViolation, true);
+    return JSON.stringify(out);
+  })()`));
+  check('the HTML string carries no style attribute', av.placeholderHasStyle === false, av);
+  check('it becomes a span that looks exactly like makeAiAvatar', av.tag === 'SPAN' && av.text === 'Q' && av.look === av.want, av);
+  check('a hostile name and class stay inert', av.injected === 0 && av.hostileKids === 1 && av.hostileText === 'Z', av);
+  check('rendering the avatars raises no policy violation', av.violations.length === 0, av.violations);
 
   // A useful secondary signal: if escaping worked, the raw characters appear
   // as visible text somewhere. Not a failure if absent — a screen may simply

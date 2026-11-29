@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — helper-handlers.js
-// Build: 20261129-004
+// Build: 20261129-005
 //  Event-delegation dispatcher for helper-page actions, the first
 //  load-bearing step in the strict-CSP migration started in v3.63.347.
 //
@@ -681,21 +681,18 @@
   }, true);
 
   // ── Console error arrow (audit 2026-11) ────────────────────
-  // The "→" button on a console error/warn line carries
-  // onclick="openConsoleErrorDetail('cle_…')" as an ATTRIBUTE (it is also the
-  // shape the restore sanitiser in storage.js recognises). Under the strict CSP
-  // an inline-handler attribute never runs, live or restored, so the arrow
-  // silently did nothing. Handle it here by delegation instead: read the id out
-  // of the attribute with the same strict pattern the sanitiser enforces, and
-  // call the function directly. The attribute text itself is never executed.
+  // The "→" button on a console error/warn line carries the entry id in
+  // data-cle-id (set by consoleLog in app.js; the restore sanitiser in
+  // storage.js keeps it, and converts sessions saved with the older onclick
+  // attribute). Only an id of the generated shape is passed on.
   document.addEventListener('click', function(e) {
     var b = e.target && e.target.closest ? e.target.closest('.console-err-arrow') : null;
     if (!b) return;
-    var m = /^openConsoleErrorDetail\('(cle_\d+_[a-z0-9]+)'\)$/.exec(b.getAttribute('onclick') || '');
-    if (!m) return;
+    var id = b.getAttribute('data-cle-id') || '';
+    if (!/^cle_\d+_[a-z0-9]+$/.test(id)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (typeof window.openConsoleErrorDetail === 'function') window.openConsoleErrorDetail(m[1]);
+    if (typeof window.openConsoleErrorDetail === 'function') window.openConsoleErrorDetail(id);
   });
 
   // ── Version-stamp init (v3.63.352) ─────────────────────────

@@ -57,7 +57,7 @@ person to read the result, and `release-check.mjs` stays dependency-free.
 | --- | --- | --- |
 | `pricing-worker/check-price-parsers-live.mjs` | A parser changes, or a pricing email says a model was "not listed" or "could not be read" | Network |
 | `flow-check.mjs` | Touching setup-screen navigation, the round loop, Change Builder, or checkpoints | Chrome |
-| `check-html-injection.mjs` | Touching anything that renders user, AI, or imported text | Chrome |
+| `check-html-injection.mjs` | Touching anything that renders user, AI, or imported text, the letter avatar, or the console error arrow | Chrome |
 | `check-file-protocol.mjs` | Touching the pdf.js loader or the vendored pdf.js builds | Chrome |
 | `check-export-redaction.mjs` | Touching anything that lands in a Scout bundle or a checkpoint | Chrome |
 | `check-import-bounds.mjs` | Touching document import or anything that writes `LS_PROJECT` | Chrome |
@@ -97,6 +97,10 @@ DOM whether any of it became an element. Static analysis was tried twice for
 this and gave confident false alarms both times, because a hand-rolled scanner
 cannot reliably find where a template literal ends. Asking the browser has no
 such problem.
+
+It also holds the Live Console error arrow (live, restored, and restored from the
+older saved form) and the letter avatar to the strict CSP: each must work or look
+right and raise no policy violation.
 
 It asserts **liveness before safety**: it fails if the hostile value never
 loaded or never reached the page. Its first version passed while proving

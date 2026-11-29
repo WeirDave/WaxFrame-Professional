@@ -1,6 +1,6 @@
 /* =============================================================
    WaxFrame — style.css
-   Build: 20261129-004
+   Build: 20261129-005
    Author: WeirDave (R David Paine III) | License: AGPL-3.0
    ============================================================= */
 
@@ -15049,6 +15049,12 @@ a.mobile-overlay-share-btn { text-decoration: none; }
   color: var(--bg);
   font-weight: 600;
   cursor: default;
+}
+
+/* Download link inside the hosted-server notice under the mode toggle. */
+.wf-hosted-notice-link {
+  color: inherit;
+  text-decoration: underline;
 }
 
 /* ── Toolbar layout for v3.31 (lighter, with expand-all controls

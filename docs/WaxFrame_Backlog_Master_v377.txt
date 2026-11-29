@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v376
+WaxFrame Backlog Master v377
 2026-11-29
 
 ABOUT THIS DOCUMENT
@@ -26,20 +26,28 @@ ships.
 
 
 
+v377 — THE APP'S OWN POLICY VIOLATIONS ARE FIXED (v3.63.613).
+
+Shipped: the letter avatar, the Live Console error arrow (including arrows in saved sessions) and
+the hosted server notice link no longer break the Content Security Policy. Measured in headless
+Chrome on the setup screens, the work screen, Edit Hive, Change Builder, the Builder overlay, a
+console error, session restore and the server notice. Open:
+  1. After a page reload, the arrow on a restored console error line opens nothing: the raw
+     response bodies live in window._consoleErrorData (js/app.js) and are not saved with the
+     session. Either say so when the arrow is clicked or drop the arrow on restored lines
+     (js/storage.js sanitizeConsoleHTML). Saving the bodies would put provider error text into
+     sessions and checkpoints and needs the redaction paths audited.
+  2. Nothing in the gate rejects style="" or on*= attributes written by JavaScript; the
+     inline-handler stage of tools/release-check.mjs reads .html files only.
+     tools/check-html-injection.mjs covers the avatar and the arrow, not new sources.
+
 v376 — THE HEAD GUARD RUNS AGAIN (v3.63.612).
 
 Shipped: the Content Security Policy on all 17 pages lists the hash of the inline head script, so
 the frame-busting guard and the violation listener run (blocked since v3.63.366). The listener
 records addresses without credentials, query string or fragment, once per distinct violation.
-release-check computes the hash from each page and fails on a mismatch. Open:
-  1. The app causes policy violations of its own, which the listener now records. Fix each source:
-     a. js/app.js makeAiAvatarHTML writes a style="" attribute, so the browser drops the styling of
-        the letter avatar (custom AI with no matching icon). Build it as makeAiAvatar does.
-     b. js/app.js consoleLog sets an onclick attribute on the error-line arrow (the click is handled
-        by delegation in js/helper-handlers.js), and js/storage.js sanitizeConsoleHTML parses the
-        same attribute on restore. Carry the id in a data- attribute.
-     c. js/app-bootstrap.js _wfHostedServerNoticeHTML writes a style="" attribute (found by reading,
-        not run). Use a class.
+release-check computes the hash from each page and fails on a mismatch. Item 1 (the app's own
+violations) closed in v3.63.613. Open:
   2. The two style-src hashes are still typed strings in release-check. Compute them from the pages
      the same way as the script hash.
   3. The guard has been run in headless Chrome only. Firefox is unverified.

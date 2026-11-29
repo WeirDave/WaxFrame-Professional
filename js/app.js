@@ -54,7 +54,7 @@ if (typeof window !== 'undefined') {
 
 // ============================================================
 //  WaxFrame — app.js
-// Build: 20261129-004
+// Build: 20261129-005
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -1356,7 +1356,7 @@ let _lineNumDebounce = null;
 
 // ── VERSION ──
 // APP_VERSION lives in version.js — loaded before app.js on every page.
-const BUILD = '20261129-004';         // build stamp — update each session
+const BUILD = '20261129-005';         // build stamp — update each session
 
 // v3.63.61 / v3.63.320 — Central round-completion hook. Originally added
 // (v3.63.61) as forensic instrumentation for a round-counter bug where
@@ -2714,7 +2714,9 @@ function consoleLog(msg, type = 'info', rawData = null, link = null) {
     arrowBtn.className = 'console-err-arrow';
     arrowBtn.textContent = '→';
     arrowBtn.title = 'Show raw response';
-    arrowBtn.setAttribute('onclick', `openConsoleErrorDetail('${entryId}')`);
+    // The click is handled by delegation in helper-handlers.js. An onclick
+    // attribute would be refused by the CSP (script-src has no 'unsafe-inline').
+    arrowBtn.dataset.cleId = entryId;
     entry.appendChild(arrowBtn);
     entry.dataset.cleId = entryId;
   }
@@ -14020,8 +14022,8 @@ async function extractPDF(file, options = {}) {
     // of extractPDF doesn't care which one is live.
     const isFile = (location.protocol === 'file:');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = isFile
-      ? './lib/pdf.worker.min.js?v=3.63.612'    // 3.x UMD classic-script worker
-      : './lib/pdf.worker.min.mjs?v=3.63.612';  // 6.x ESM module worker
+      ? './lib/pdf.worker.min.js?v=3.63.613'    // 3.x UMD classic-script worker
+      : './lib/pdf.worker.min.mjs?v=3.63.613';  // 6.x ESM module worker
     window._pdfjsWorkerSet = true;
   }
 
@@ -18527,7 +18529,8 @@ function resolveAiIcon(ai, cssClass, size) {
   return makeAiAvatarHTML(ai.name, sz, cssClass);
 }
 
-// v3.53.2 — onerror landing function for resolveAiIcon's <img> tag.
+// v3.53.2 — onerror landing function for resolveAiIcon's <img> tag, also used
+// by the <wf-avatar> placeholder that makeAiAvatarHTML emits.
 // The previous shape inlined ai.name/cssClass/size into the onerror
 // JS string literal, which was the XSS sink. Now the onerror is the
 // fixed string "resolveAiIconFallback(this)" — zero interpolation —
@@ -18559,19 +18562,23 @@ function makeAiAvatar(name, size, cssClass) {
   return el;
 }
 
+// The string form of makeAiAvatar, for the screens built with innerHTML. The
+// CSP refuses a style="" attribute, so this emits a <wf-avatar> placeholder
+// that swaps itself for makeAiAvatar's element (styled through CSSOM) as soon
+// as it reaches the document. The data-* names are the ones
+// resolveAiIconFallback reads.
 function makeAiAvatarHTML(name, size, cssClass) {
-  // v3.53.2 — same hardening rationale as resolveAiIcon above.
-  // cssClass was interpolated raw into class="" and indirectly via
-  // the inline style — escape it. Size and font-size coerced to
-  // Number. Color comes from a hardcoded 10-entry palette (avatarColor)
-  // and letter is constrained by firstAlnumChar's regex to one
-  // alphanumeric char or "?", so those two are inherently safe.
+  // v3.53.2 — same hardening rationale as resolveAiIcon above: name and
+  // cssClass are escaped for the attributes they land in, size is coerced to
+  // Number, and firstAlnumChar yields one alphanumeric character or "?".
   const sz = Number(size) || 20;
-  const fs = Math.round(sz * 0.55);
-  const color = avatarColor(name);
-  const letter = firstAlnumChar(name);
-  const safeClass = escapeHtml(cssClass || 'hex-icon-avatar');
-  return `<span class="${safeClass} hex-icon-avatar" style="width:${sz}px;height:${sz}px;background:${color};border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;color:#fff;text-transform:uppercase;flex-shrink:0;">${letter}</span>`;
+  return `<wf-avatar data-ai-name="${escapeHtml(name || '')}" data-ai-class="${escapeHtml(cssClass || '')}" data-ai-size="${sz}">${firstAlnumChar(name)}</wf-avatar>`;
+}
+
+if (typeof customElements !== 'undefined') {
+  customElements.define('wf-avatar', class extends HTMLElement {
+    connectedCallback() { resolveAiIconFallback(this); }
+  });
 }
 
 // v3.32.15 — Avatar letter pickup. Skips non-alphanumeric leading characters

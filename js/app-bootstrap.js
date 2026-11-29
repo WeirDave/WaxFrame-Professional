@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — app-bootstrap.js
-// Build: 20261129-004
+// Build: 20261129-005
 //  Glue shims for index.html's strict-CSP migration (v3.63.351).
 //
 //  Three inline handlers on the work screen had shapes the generic
@@ -212,7 +212,7 @@
     return '' +
       '🌐 Hosted mode — your server must accept connections from <code>' + safeOrigin + '</code>. ' +
       'Local servers (Ollama, LM Studio) need extra setup from here — click <strong>Import from Model Server</strong> for options, or ' +
-      '<a href="https://github.com/WeirDave/WaxFrame-Professional/releases/latest" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">download WaxFrame</a> ' +
+      '<a href="https://github.com/WeirDave/WaxFrame-Professional/releases/latest" target="_blank" rel="noopener" class="wf-hosted-notice-link">download WaxFrame</a> ' +
       'and run it locally for the simplest path.';
   }
 

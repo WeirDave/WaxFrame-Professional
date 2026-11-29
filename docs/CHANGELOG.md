@@ -1,5 +1,60 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.613 — Letter avatars are styled again; the app's own policy violations are fixed
+
+**Released:** 2026-11-29
+**Build:** 20261129-005
+
+### What changed
+
+**Setup and work screens**
+
+- **Letter avatars.** A custom AI with no matching icon shows its coloured letter tile at the
+  intended size in the Worker Bees list and its "Jump to AI" menu, the work screen's hive cards,
+  "Edit Hive", "Change Builder" and the Builder animation. The Content Security Policy had been
+  refusing the tile's styling, leaving a plain letter.
+
+**Live Console**
+
+- **Error arrow.** The "→" button on an error or warning line no longer causes a policy violation,
+  either when the line is written or when a saved session or checkpoint is restored. Sessions saved
+  by earlier versions are converted on restore.
+
+**Server Based AI (hosted copy)**
+
+- **Download link.** The "download WaxFrame" link in the hosted-mode notice is underlined and takes
+  the colour of the surrounding text.
+
+### Known limits
+
+- The raw response behind an error arrow is not saved with a session, so after a page reload the
+  arrow on a restored line opens nothing. This is unchanged from earlier versions.
+- Tested in Chrome. Firefox was not tested.
+
+### Verification
+
+- `node tools/release-check.mjs` (all stages).
+- In headless Chrome, with two custom AIs that have no icon: the setup screens, the work screen,
+  "Edit Hive", "Change Builder", the Builder animation, a console error with raw detail, restore of
+  a session saved in the earlier arrow format, and the hosted-mode notice raised no policy
+  violation. Each avatar matched the computed style of `makeAiAvatar`, and screenshots were
+  reviewed.
+- `tools/check-html-injection.mjs` has new assertions for the arrow and the avatar. They fail on
+  v3.63.612.
+- The eight browser checks in `tools/` pass.
+
+### Files changed
+
+`js/app.js`, `js/storage.js`, `js/helper-handlers.js`, `js/app-bootstrap.js`, `style.css`,
+`tools/check-html-injection.mjs`, `tools/README.md`, `docs/WaxFrame_Backlog_Master_v377.txt`
+(renamed from v376), plus the routine stamp sweep.
+
+### Rollback
+
+Revert this commit.
+
+---
+
 ## v3.63.612 — The clickjacking guard and security-policy listener run again
 
 **Released:** 2026-11-29
