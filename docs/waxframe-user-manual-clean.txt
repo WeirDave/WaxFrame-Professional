@@ -756,12 +756,12 @@ Help & Support
 WaxFrame has a Help page at help.html and waxframe.com/help.html. It is accessible from the in-app menu.
 
 Diagnostic bundle:
-Exports a JSON snapshot of active hive configuration, project setup, current document round, browser environment, and recent error history. API keys and license keys are stripped automatically. Document text and AI responses can also be stripped depending on checkbox choice.
+Exports a JSON snapshot of hive configuration, project setup, round history, saved model lists, and the WaxFrame version and build. API keys are removed and the license key is not included. The checkbox "Include my document & reference text" is off by default: document text, reference text, notes, AI responses, and the error and console logs are replaced with placeholders, while the project name, goal fields, and the error details of failed rounds stay in. With it ticked, the text is exported as written.
 
 Diagnostic bundles are for support/debugging only and cannot be restored. Use checkpoints for restorable project/session backups.
 
 Bug reports:
-The Help page has a pre-filled GitHub issue link with version/build/browser/OS data. Add what happened, reproduction steps, and optionally attach the diagnostic bundle.
+The Help page has a pre-filled GitHub issue link with version/build/browser/OS data. It leaves out the folder path of a copy opened from disk, and the address of a self-hosted copy unless "Include this server's address" is ticked. Add what happened, reproduction steps, and optionally attach the diagnostic bundle.
 
 Not bugs:
 - Provider says key invalid or account out of credit: fix in provider console.

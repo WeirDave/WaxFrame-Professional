@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — mobile-share.js
-// Build: 20261129-006
+// Build: 20261129-007
 //  navigator.share() helper for the mobile-overlay save/share
 //  button. Falls back to clipboard.writeText + a brief toast
 //  if navigator.share is unavailable. Extracted from the

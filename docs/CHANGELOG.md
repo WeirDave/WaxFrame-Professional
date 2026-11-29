@@ -1,5 +1,66 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.615 — More key formats and the model dump are cleaned on the Help page
+
+**Released:** 2026-11-29
+**Build:** 20261129-007
+
+### What changed
+
+**Security (every export that cleans logs)**
+
+- **More key formats.** GitHub fine-grained tokens (`github_pat_`), Groq keys (`gsk_`), Hugging
+  Face tokens (`hf_`) and JSON Web Tokens without "Bearer" are removed from error and console logs,
+  whether or not they are still saved.
+- **Named values.** A value of 12 characters or more after `api_key`, `apiKey`, `client_secret`,
+  `access_token` or `refresh_token`, a value of 16 characters or more containing a digit after
+  `key=`, and `client_secret` and `refresh_token` in web addresses and JSON are removed.
+
+**Help page**
+
+- **Model dump.** Provider error text in "Dump models", "Copy JSON" and "Dump ALL (live) → JSON" is
+  cleaned. If it cannot be cleaned, it is left out.
+- **Self-hosted copies.** The environment block and "Open bug report on GitHub" leave out the
+  server's address, including where the last recorded error names it. The new checkbox "Include
+  this server's address" under "Support info" adds it. It is off by default and appears only on
+  addresses other than waxframe.com, weirdave.github.io and localhost.
+- **Wording.** The "Include my document & reference text" and "Deep Dive" text says that error and
+  console logs, Deep Dive captures included, are in the bundle only when the box is ticked.
+
+**Documentation**
+
+- The user manual's "The diagnostic bundle" section states that document text is left out unless
+  the box is ticked, and lists what the bundle contains. It had said the text was kept by default
+  and that browser details were included. The README sentence about browser details is corrected.
+
+### Known limits
+
+- A key that is no longer saved and matches none of these formats or names is not detected.
+
+### Verification
+
+- `node tools/release-check.mjs` (all stages).
+- `tools/check-help-bundle.mjs` now also covers the unsaved key formats, both model dumps, and the
+  address line on a self-hosted copy, a local address and waxframe.com. Run against v3.63.614, 10
+  of its checks fail.
+- The nine browser checks in `tools/` pass.
+- Firefox 161, headless: the bundle with the box unticked and ticked, the bug report link, both
+  model dumps and an unreadable saved hive, on a local address, a self-hosted address and a copy
+  opened from disk. The state in which the cleaning rules fail to load was run in Chrome only.
+
+### Files changed
+
+`help.html`, `js/help-page.js`, `js/wf-debug.js`, `waxframe-user-manual.html`, `README.md`,
+`docs/waxframe-user-manual-clean.txt`, `tools/check-help-bundle.mjs`,
+`tools/test-debug-redaction.mjs`, `docs/WaxFrame_Backlog_Master_v379.txt` (renamed from v378), plus
+the routine stamp sweep.
+
+### Rollback
+
+Revert this commit.
+
+---
+
 ## v3.63.614 — The Help-page diagnostic bundle removes credentials from its logs
 
 **Released:** 2026-11-29

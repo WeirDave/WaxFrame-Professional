@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261129-006
+// Build: 20261129-007
 // check-html-injection.mjs — does hostile text in saved state become markup?
 //
 // WaxFrame builds its UI by assigning template literals to .innerHTML. That is

@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — tools/test-debug-redaction.mjs
-// Build: 20261129-006
+// Build: 20261129-007
 // ============================================================
 // Fixture-based regression test for WF_DEBUG.scrubFailureRecord, the
 // redaction pass applied to the failure record before it is written into a
@@ -357,6 +357,31 @@ check('configuredKeysReadable is false when the saved hive cannot be read', () =
     if (before === undefined) delete lsStore['waxframe_v2_hive'];
     else lsStore['waxframe_v2_hive'] = before;
   }
+});
+
+check('credential shapes are caught after the key is no longer saved', () => {
+  const v = (head) => head + 'n4'.repeat(16);
+  const samples = {
+    'GitHub fine-grained token': ['github', 'pat', v('A')].join('_'),
+    'Groq key': 'gsk' + '_' + v('B'),
+    'Hugging Face token': 'hf' + '_' + v('C'),
+    'JWT without "Bearer"': JWT,
+  };
+  for (const [name, secret] of Object.entries(samples)) {
+    assert.ok(!WF_DEBUG.scrubText(`rejected ${secret} end`).includes(secret), `${name} survived`);
+  }
+  for (const form of ['api_key: ', 'apiKey=', 'client_secret: ', 'refresh_token = ', 'key=', '?client_secret=', '&refresh_token=']) {
+    const secret = v('D');
+    assert.ok(!WF_DEBUG.scrubText(`rejected ${form}${secret} end`).includes(secret), `${form} survived`);
+  }
+  assert.ok(!WF_DEBUG.scrubText(`{"client_secret":"${v('E')}"}`).includes(v('E')), 'JSON client_secret survived');
+});
+
+check('short or wordy values beside those names stay readable', () => {
+  for (const text of [
+    'api_key: missing', 'client_secret: required', 'key=value', 'sort key=primary_identifier_column',
+    'cacheKey=waxframe_models_provider_2', 'the hf_hub_download helper failed', 'eyJust a word. Another.'
+  ]) assert.equal(WF_DEBUG.scrubText(text), text);
 });
 
 check('the Help page loads the scrub rules before it builds anything', () => {

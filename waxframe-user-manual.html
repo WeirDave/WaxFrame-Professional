@@ -1,6 +1,6 @@
 <!-- ============================================================
      WaxFrame — waxframe-user-manual.html
-     Build: 20261129-006
+     Build: 20261129-007
      Author: WeirDave (R David Paine III) | License: AGPL-3.0
      GitHub: github.com/WeirDave/WaxFrame-Professional
      ============================================================ -->
@@ -80,7 +80,7 @@
     });
   })();
   </script>
-  <meta name="waxframe-build" content="20261129-006">
+  <meta name="waxframe-build" content="20261129-007">
   <title>WaxFrame User Manual — Multi-AI Document Refinement Guide</title>
   <meta name="description" content="Complete guide to WaxFrame's hive setup, document refinement workflow, Builder configuration, reference material, convergence, and export.">
   <meta name="keywords" content="WaxFrame user manual, multi-AI document refinement guide, hive setup guide">
@@ -95,7 +95,7 @@
   <meta name="twitter:description" content="Complete guide to WaxFrame's hive setup, document refinement workflow, Builder configuration, reference material, convergence, and export.">
   <meta name="twitter:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <link rel="icon" type="image/png" href="images/Waxframe_logo_v19.png">
-  <link rel="stylesheet" href="style.css?v=3.63.614">
+  <link rel="stylesheet" href="style.css?v=3.63.615">
 </head>
 <body class="helper-body">
 
@@ -2180,7 +2180,8 @@
 
     <div class="wh-block">
       <div class="wh-block-title">The diagnostic bundle</div>
-      <p>The Help page has a single button that exports a JSON snapshot of your session — your active hive configuration, your project setup, your current document round, browser environment, and recent error history. Before the file is written to your downloads folder, three things are stripped automatically: <strong>every API key</strong>, <strong>your license key</strong>, and (optionally, with a checkbox) <strong>your document text and AI responses</strong>. Document and reference text are kept by default because they are usually what support needs to reproduce a content-related bug; uncheck the box if your document is sensitive.</p>
+      <p>The <strong>⬇ Download diagnostic bundle</strong> button on the Help page exports a JSON snapshot of your setup and session: your hive configuration, project setup, round history, saved model lists, and the WaxFrame version and build. <strong>API keys are removed</strong> and <strong>your license key is not included</strong>.</p>
+      <p>The checkbox <strong>Include my document &amp; reference text</strong> is off by default. With it off, your document, reference text, notes, AI responses, and the error and console logs are replaced with placeholders; the project name, goal fields, and the error details of failed rounds stay in. Tick it when support needs the content to reproduce a problem. Your text is then exported exactly as written, so read the file before attaching it to a public issue.</p>
       <p>The bundle is for sharing with support only — it has no reason to round-trip and cannot be restored. For a restorable share-safe file, save a checkpoint with API keys and license unticked (see <a href="#step-checkpoint" class="link-accent">Step 7 — Save Your First Checkpoint</a>). For a private restorable copy of your full session, save a checkpoint with everything ticked — it keeps your keys and is restorable, but should only be stored somewhere you trust.</p>
     </div>
 
@@ -2191,7 +2192,7 @@
 
     <div class="wh-block">
       <div class="wh-block-title">Filing a bug report</div>
-      <p>The Help page also has a one-click link that opens a pre-filled GitHub issue with your WaxFrame version, build number, browser, and operating system already in the body. You add what happened and how to reproduce it, drag the diagnostic bundle in if you grabbed one, and submit. Issues filed through this flow get auto-labeled <code>auto-reported</code> so they show up immediately in the project's triage queue.</p>
+      <p>The Help page also has a one-click link that opens a pre-filled GitHub issue with your WaxFrame version, build number, browser, and operating system already in the body. The folder path of a copy opened from disk is left out, and so is the address of a self-hosted copy unless you tick <strong>Include this server's address</strong>. You add what happened and how to reproduce it, drag the diagnostic bundle in if you grabbed one, and submit. Issues filed through this flow get auto-labeled <code>auto-reported</code> so they show up immediately in the project's triage queue.</p>
       <p>If you would rather file an issue directly, go to <a href="https://github.com/WeirDave/WaxFrame-Professional/issues/new?template=bug_report.yml" target="_blank" rel="noopener noreferrer" class="link-accent external-link">github.com/WeirDave/WaxFrame-Professional/issues/new<svg class="external-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3z"></path><path d="M5 5h6v2H7v10h10v-4h2v6H5V5z"></path></svg><span class="sr-only">(opens in a new tab)</span></a> — it uses the same template, just without the auto-filled environment block.</p>
     </div>
 
@@ -2282,14 +2283,14 @@
 </div>
 
 
-<script src="js/theme.js?v=3.63.614"></script>
-<script src="lib/docx.min.js?v=3.63.614"></script>
-<script src="js/docx-export.js?v=3.63.614"></script>
-<script src="js/nav-helper.js?v=3.63.614"></script>
-<script src="js/license-helper.js?v=3.63.614"></script>
-<script src="js/update-check.js?v=3.63.614"></script>
-<script src="js/helper-handlers.js?v=3.63.614"></script>
-<script src="js/version.js?v=3.63.614"></script>
-<script src="js/docs-scrollspy.js?v=3.63.614"></script>
+<script src="js/theme.js?v=3.63.615"></script>
+<script src="lib/docx.min.js?v=3.63.615"></script>
+<script src="js/docx-export.js?v=3.63.615"></script>
+<script src="js/nav-helper.js?v=3.63.615"></script>
+<script src="js/license-helper.js?v=3.63.615"></script>
+<script src="js/update-check.js?v=3.63.615"></script>
+<script src="js/helper-handlers.js?v=3.63.615"></script>
+<script src="js/version.js?v=3.63.615"></script>
+<script src="js/docs-scrollspy.js?v=3.63.615"></script>
 </body>
 </html>

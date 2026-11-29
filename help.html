@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   WaxFrame Professional — Support (break-glass page)
-  Build: 20261129-006
+  Build: 20261129-007
 
   DESIGN CONTRACT (intentional, audited exception to the usual rules):
   This page must work even when the main app is broken — corrupt style.css,
@@ -95,7 +95,7 @@
     });
   })();
   </script>
-  <meta name="waxframe-build" content="20261129-006">
+  <meta name="waxframe-build" content="20261129-007">
   <title>Help & Troubleshooting — WaxFrame</title>
   <meta name="description" content="WaxFrame troubleshooting and diagnostics. Export a redacted diagnostic bundle, file a bug, or reset your local state when something breaks.">
   <meta name="keywords" content="WaxFrame troubleshooting, WaxFrame help, AI writing tool support, diagnostic bundle export">
@@ -385,6 +385,10 @@
       <h2>📋 Support info</h2>
       <p class="sub">If you need to report a bug, this is gathered automatically — no personal data, no document text. Copy it into your bug report so support knows what you're running.</p>
       <pre class="env" id="envBlock">Gathering…</pre>
+      <label class="chk is-hidden" id="includeAddressRow">
+        <input type="checkbox" id="includeAddress" autocomplete="off">
+        <span>Include this server's address. It is left out by default, because a bug report is public.</span>
+      </label>
       <button class="btn-ghost" id="copyEnvBtn" type="button">Copy environment</button>
       <p class="status" id="copyStatus"></p>
     </section>
@@ -406,7 +410,7 @@
       <div class="step">
         <div class="step-head"><span class="step-num">2</span><span class="t">Optional: enable Deep Dive first for richer data</span></div>
         <div class="step-body">
-          <p>For intermittent failures (rounds that fail sometimes but not always) or hard-to-reproduce bugs, turn on <strong>Deep Dive capture</strong> in WaxFrame before reproducing the issue. It records per-API-call telemetry — request/response shapes, finishReason, payload sizes, token counts, timing — into a ring buffer of the last 200 calls. The diagnostic bundle (Step 3) picks that up automatically. Off by default; you can turn it back off from Settings → Diagnostics when you're done.</p>
+          <p>For intermittent failures (rounds that fail sometimes but not always) or hard-to-reproduce bugs, turn on <strong>Deep Dive capture</strong> in WaxFrame before reproducing the issue. It records per-API-call telemetry — request/response shapes, finishReason, payload sizes, token counts, timing — into a ring buffer of the last 200 calls. The diagnostic bundle (Step 3) includes it only when "Include my document &amp; reference text" is ticked, because the captures quote that text. Off by default; you can turn it back off from Settings → Diagnostics when you're done.</p>
           <p>Click below to flip it on now. Then open (or refresh) WaxFrame in another tab, reproduce the issue, and come back here for Step 3.</p>
           <button id="enableDeepDiveBtn" type="button">🔬 Enable Deep Dive in WaxFrame</button>
           <p class="status" id="deepDiveStatus"></p>
@@ -419,7 +423,7 @@
           <p>A support-safe snapshot of your setup and session. Download it, then <strong>drag the file into your GitHub issue</strong>.</p>
           <label class="chk">
             <input type="checkbox" id="includeContent">
-            <span>Include my document &amp; reference text. <strong>Leave this off</strong> for a public issue — document text is redacted by default. (Keys are always removed either way.)</span>
+            <span>Include my document &amp; reference text. <strong>Leave this off</strong> for a public issue — document text and the error and console logs are redacted by default. (Keys are always removed either way.)</span>
           </label>
           <button id="bundleBtn" type="button">⬇ Download diagnostic bundle</button>
           <p class="status" id="bundleStatus"></p>
@@ -518,11 +522,11 @@
   </main>
 
   <!-- Definition-only at load; feature-detected below. Safe even if they 404. -->
-  <script src="js/version.js?v=3.63.614"></script>
-  <script src="js/storage.js?v=3.63.614"></script>
-  <script src="js/wf-debug.js?v=3.63.614"></script>
-  <script src="js/provider-models.js?v=3.63.614"></script>
-  <script src="js/provider-catalog.js?v=3.63.614"></script>
-  <script src="js/help-page.js?v=3.63.614"></script>
+  <script src="js/version.js?v=3.63.615"></script>
+  <script src="js/storage.js?v=3.63.615"></script>
+  <script src="js/wf-debug.js?v=3.63.615"></script>
+  <script src="js/provider-models.js?v=3.63.615"></script>
+  <script src="js/provider-catalog.js?v=3.63.615"></script>
+  <script src="js/help-page.js?v=3.63.615"></script>
 </body>
 </html>

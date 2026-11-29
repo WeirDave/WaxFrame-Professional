@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — wf-debug.js
-// Build: 20261129-006
+// Build: 20261129-007
 //
 //  Two-layer Troubleshooting + Deep Dive system (v3.28.0+).
 //  Pulled out of app.js in v3.43.0 as part of the cross-cutting
@@ -242,16 +242,25 @@ window.WF_DEBUG = {
       .replace(/xai-[A-Za-z0-9_\-]{12,}/g, 'xai-[REDACTED]')
       .replace(/pplx-[A-Za-z0-9_\-]{12,}/g, 'pplx-[REDACTED]')
       .replace(/gh[pousr]_[A-Za-z0-9_]{12,}/g, 'gh_[REDACTED]')
+      .replace(/github_pat_[A-Za-z0-9_]{20,}/g, 'github_pat_[REDACTED]')
+      .replace(/gsk_[A-Za-z0-9]{20,}/g, 'gsk_[REDACTED]')
+      .replace(/hf_[A-Za-z0-9]{20,}/g, 'hf_[REDACTED]')
       .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._\-~+\/=]{12,}/gi, '$1 [REDACTED]')
+      // A JWT with no "Bearer" in front of it.
+      .replace(/eyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}/g, '[REDACTED JWT]')
       // Audit 2026-11 — wider net for the places a credential rides that no
       // prefix describes: a ?token= query, user:pass@ in a URL, and the header
       // the app itself sends to Gemini (x-goog-api-key) in both JSON and
       // "Header: value" line form. Configured keys are also removed by value in
       // _scrubKnownKeys below; this covers keys that are no longer configured.
-      .replace(/([?&](?:key|api[_-]?key|access[_-]?token|token|auth)=)[^&\s"']+/gi, '$1[REDACTED]')
+      .replace(/([?&](?:key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|auth)=)[^&\s"']+/gi, '$1[REDACTED]')
       .replace(/(https?:\/\/)[^\s\/@:"'<>]+:[^\s\/@"'<>]+@/gi, '$1[REDACTED]@')
       .replace(/\b(x-goog-api-key|x-api-key|api-key)(\s*[:=]\s*)[^\s,;"'}]+/gi, '$1$2[REDACTED]')
-      .replace(/("(?:x-goog-api-key|x-api-key|authorization|api[_-]?key|_key|key|token|access[_-]?token|secret)"\s*:\s*")[^"]*(")/gi, '$1[REDACTED]$2');
+      // The underscore spellings, and a bare "key=", need a value long enough
+      // to be a credential so that "api_key: missing" stays readable.
+      .replace(/\b(api_?key|client[_-]?secret|access[_-]?token|refresh[_-]?token)(\s*[:=]\s*)[A-Za-z0-9._\-~+\/=]{12,}/gi, '$1$2[REDACTED]')
+      .replace(/\b(key)(\s*=\s*)(?=[A-Za-z._\-~+\/]*\d)[A-Za-z0-9._\-~+\/]{16,}/gi, '$1$2[REDACTED]')
+      .replace(/("(?:x-goog-api-key|x-api-key|authorization|api[_-]?key|_key|key|token|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret)"\s*:\s*")[^"]*(")/gi, '$1[REDACTED]$2');
     // Shape first, then value: a key that matched a prefix rule is already
     // gone, and the value pass catches the six formats no prefix describes.
     return this._scrubKnownKeys(byShape);

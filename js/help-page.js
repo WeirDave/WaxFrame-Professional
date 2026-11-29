@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — help-page.js
-// Build: 20261129-006
+// Build: 20261129-007
 //  Self-contained break-glass help screen behavior. Renders the
 //  version line, environment capture, copy-to-clipboard buttons,
 //  and Slack/email links. Deliberately does NOT depend on app.js
@@ -50,12 +50,31 @@
              WF_DEBUG.configuredKeysReadable();
     }
 
+    // Provider error text can echo the key it rejected, and the model dumps
+    // are copied into bug reports.
+    function safeErrorText(message) {
+      if (!message) return message;
+      return scrubberReady() ? WF_DEBUG.scrubText(String(message))
+                             : 'error details left out (they could not be scrubbed)';
+    }
+
     // What goes into the environment block, which is copied to the clipboard
     // and prefilled into a public GitHub issue. A local copy's address is a
-    // folder path carrying the account name, so none of it is reported; a
-    // served page is reported without query string or fragment.
+    // folder path carrying the account name, so none of it is reported. A
+    // self-hosted copy's address names a private server, so it is reported only
+    // when the box under the block is ticked. A served page is reported without
+    // query string or fragment.
+    var PUBLIC_HOSTS = ['waxframe.com', 'www.waxframe.com', 'weirdave.github.io', 'localhost', '127.0.0.1', '[::1]'];
+    var includeAddressEl = document.getElementById('includeAddress');
+    function isSelfHosted() {
+      return location.protocol !== 'file:' && PUBLIC_HOSTS.indexOf(location.hostname) === -1;
+    }
+    function addressLeftOut() {
+      return isSelfHosted() && !(includeAddressEl && includeAddressEl.checked);
+    }
     function reportablePageUrl() {
       if (location.protocol === 'file:') return 'file:// (local copy, folder path left out)';
+      if (addressLeftOut()) return 'self-hosted copy (server address left out)';
       return location.origin + location.pathname;
     }
 
@@ -65,7 +84,12 @@
       // Scrubbed first, shortened second: a cut through the middle of a key
       // leaves a fragment no rule matches.
       var line = String(lf.code || lf.status || 'error') + (lf.message ? (' — ' + String(lf.message)) : '');
-      return line.replace(/file:\/\/[^\s"'<>]*/gi, 'file://[path left out]').slice(0, 200);
+      line = line.replace(/file:\/\/[^\s"'<>]*/gi, 'file://[path left out]');
+      if (addressLeftOut()) {
+        var host = location.hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        line = line.replace(new RegExp(host, 'gi'), '[this server]');
+      }
+      return line.slice(0, 200);
     }
 
     // ── environment capture ──
@@ -97,6 +121,20 @@
     }
 
     var envEl = document.getElementById('envBlock');
+    var envFacts = null;
+    function renderEnv() {
+      if (!envFacts) return;
+      envText = buildEnvText({
+        lsOk: lsAvailable(),
+        persisted: envFacts.persisted,
+        lastErr: envFacts.lastFailure ? lastErrorSummary(envFacts.lastFailure) : ''
+      });
+      if (envEl) envEl.textContent = envText;
+    }
+
+    var includeAddressRow = document.getElementById('includeAddressRow');
+    if (includeAddressRow && isSelfHosted()) includeAddressRow.classList.remove('is-hidden');
+    if (includeAddressEl) includeAddressEl.addEventListener('change', renderEnv);
 
     (async function gatherEnv() {
       var persisted = 'unknown';
@@ -105,16 +143,16 @@
 
       // lastFailure is persisted inside the IDB session, so we can surface it
       // even though the app's in-memory WF_DEBUG is gone on this separate page.
-      var lastErr = '';
+      var lastFailure = null;
       try {
         if (typeof idbGet === 'function') {
           var s = await idbGet();
-          if (s && s.lastFailure) lastErr = lastErrorSummary(s.lastFailure);
+          if (s) lastFailure = s.lastFailure || null;
         }
       } catch (e) { /* ignore — best effort */ }
 
-      envText = buildEnvText({ lsOk: lsAvailable(), persisted: persisted, lastErr: lastErr });
-      if (envEl) envEl.textContent = envText;
+      envFacts = { persisted: persisted, lastFailure: lastFailure };
+      renderEnv();
     })();
 
     // ── copy environment ──
@@ -406,7 +444,7 @@
           cacheKey: cache.cacheKey,
           ts: cache.ts,
           models: cache.models,
-          error: cache.error
+          error: safeErrorText(cache.error)
         };
         setDumpPanel('cached', _lastCachedDump);
         try {
@@ -418,7 +456,7 @@
             label: entry.label,
             fetchedAt: Date.now(),
             models: [],
-            error: e && e.message ? e.message : String(e)
+            error: safeErrorText(e && e.message ? e.message : String(e))
           };
         }
         setDumpPanel('live', _lastLiveDump);
@@ -489,7 +527,7 @@
           okN++;
         } catch (err) {
           combined.providers[e.id] = {
-            label: e.label, error: (err && err.message) ? err.message : String(err),
+            label: e.label, error: safeErrorText((err && err.message) ? err.message : String(err)),
             models: []
           };
           failN++;

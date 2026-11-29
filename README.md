@@ -311,7 +311,7 @@ What's on the Help page:
 - **Pre-filled GitHub issue link.** Your WaxFrame version, build, and browser environment auto-populate the issue body so you don't have to type them.
 - **Direct link to file a bug** at [github.com/WeirDave/WaxFrame-Professional/issues/new](https://github.com/WeirDave/WaxFrame-Professional/issues/new?template=bug_report.yml). Issues filed through the in-app flow get auto-labeled `auto-reported` so they're easy to find.
 
-If you're filing an issue, grabbing the diagnostic bundle from the Help page and dragging it into the issue is the fastest way to get a useful answer — it tells me which AIs you had set up, what platform/browser you're on, and what round you were on when things went sideways.
+If you're filing an issue, grabbing the diagnostic bundle from the Help page and dragging it into the issue is the fastest way to get a useful answer — it tells me which AIs you had set up and what round you were on when things went sideways. The pre-filled issue link carries your platform and browser.
 
 ---
 

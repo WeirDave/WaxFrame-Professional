@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261129-006
+// Build: 20261129-007
 // check-help-bundle.mjs — what leaves the Help page carries no credential.
 //
 // help.html assembles its own diagnostic bundle (js/help-page.js) and its own
@@ -17,6 +17,9 @@
 //   • the same over file://, from a copy of the page opened from disk
 //   • the bundle when scrubbing is unavailable (rules file blocked, or the
 //     saved hive unreadable), where the debug channels must come out empty
+//   • the provider model dumps, with the provider call stubbed to answer with
+//     an error that echoes credentials
+//   • the address line on a public host, a loopback host and a self-hosted one
 //
 // Method notes:
 //   • Liveness before safety: each credential is first proven to be in the
@@ -78,8 +81,23 @@ const SECRETS = {
   urlPassword:   'Pw' + 'z9'.repeat(12),
   urlToken:      'Qt' + 'm3'.repeat(14),
   headerSecret:  'Hd' + 'k5'.repeat(14),
-  pageQuery:     'Pg' + 'v8'.repeat(14)
+  pageQuery:     'Pg' + 'v8'.repeat(14),
+  // Not saved in the hive, so only their shape or the name beside them says
+  // what they are.
+  githubPat:     ['github', 'pat', 'F'.repeat(40)].join('_'),
+  groq:          'gsk' + '_' + 'G'.repeat(40),
+  huggingFace:   'hf' + '_' + 'U'.repeat(34),
+  bareJwt:       ['eyJ' + 'j'.repeat(20), 'eyJ' + 'k'.repeat(30), 'l'.repeat(40)].join('.'),
+  apiKeyLine:    bare('Al', 'n4'),
+  keyEquals:     bare('Ke', 'p6'),
+  clientSecret:  bare('Cs', 'r1')
 };
+// How an error message would carry them.
+const UNSAVED = [
+  SECRETS.githubPat, SECRETS.groq, SECRETS.huggingFace, SECRETS.bareJwt,
+  'api_key: ' + SECRETS.apiKeyLine, 'key=' + SECRETS.keyEquals,
+  '?client_secret=' + SECRETS.clientSecret
+].join(' / ');
 // Credential-shaped text that is part of the user's own document.
 const DOC = {
   docShaped:   keyish('DOCBODY'),
@@ -126,20 +144,20 @@ const SESSION = {
   history: [{
     round: 1, doc: DOC_TEXT, outcome: 'round_failed',
     responses: { claude: 'KEEPREVIEW ' + DOC.docShaped },
-    failDetails: `KEEPFAIL Builder error: rejected ${SECRETS.failDetails} and ${SECRETS.hiveBare}`
+    failDetails: `KEEPFAIL Builder error: rejected ${SECRETS.failDetails} and ${SECRETS.hiveBare} / ${UNSAVED}`
   }],
   lastFailure: {
     code: 'HTTP_ERROR', provider: 'mistral', status: 401,
     message: FAIL_PADDING + '.'.repeat(Math.max(0, 150 - FAIL_PADDING.length)) +
       ` ${SECRETS.hiveBare} then ${SECRETS.failShaped}`,
-    raw: JSON.stringify({ error: { message: `KEEPRAW rejected ${SECRETS.failRaw} / ${SECRETS.hiveCustom}` } }),
+    raw: JSON.stringify({ error: { message: `KEEPRAW rejected ${SECRETS.failRaw} / ${SECRETS.hiveCustom} / ${UNSAVED}` } }),
     detail: { sent: ['KEEPNESTED Bearer ' + SECRETS.nestedBearer] }
   },
   ringBuffer: [{
     round: 1, prompt: 'KEEPRING the working document',
-    response: `rejected ${SECRETS.ringGoogle} and ${SECRETS.hiveBare}`
+    response: `rejected ${SECRETS.ringGoogle} and ${SECRETS.hiveBare} / ${UNSAVED}`
   }],
-  consoleHTML: `<div class="console-entry console-error">KEEPCONSOLE auth failed: Bearer ${SECRETS.consoleBearer} / ${SECRETS.hiveCustom}</div>`
+  consoleHTML: `<div class="console-entry console-error">KEEPCONSOLE auth failed: Bearer ${SECRETS.consoleBearer} / ${SECRETS.hiveCustom} / ${UNSAVED}</div>`
 };
 
 // Diagnostic text that must survive, per mode. With content redacted the app's
@@ -165,11 +183,19 @@ if (!BROWSER) { console.error('No Chrome or Chromium found. Set WF_CHROME to a b
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+// Names that resolve to this machine inside the harness's browser only, so the
+// address line can be read as it appears on a self-hosted and a public copy.
+const SELF_HOST = 'wf-selfhost.test';
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'help.html';
   const f = path.join(ROOT, rel);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nope'); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' });
+  // The pages ask the browser to upgrade requests to https, which this plain
+  // server cannot answer under a name that is not loopback.
+  if (path.extname(f) === '.html' && !/^(127\.0\.0\.1|localhost)(:|$)/.test(req.headers.host || '')) {
+    return res.end(fs.readFileSync(f, 'utf8').replace(/;\s*upgrade-insecure-requests/, ''));
+  }
   fs.createReadStream(f).pipe(res);
 });
 const PORT = await listenOnFreePort(server, 8940 + (process.pid % 150));
@@ -180,6 +206,8 @@ console.log(`check-help-bundle — serving ${ROOT} on :${PORT}\n`);
 const chrome = spawn(BROWSER, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
   '--window-size=1600,1000',
+  `--host-resolver-rules=MAP ${SELF_HOST} 127.0.0.1,MAP waxframe.com 127.0.0.1`,
+  '--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable',
   `--user-data-dir=${profile}`, `--remote-debugging-port=${DEBUG_PORT}`, 'about:blank'
 ], { stdio: 'ignore' });
 
@@ -245,6 +273,53 @@ async function readIssueAndEnvironment() {
     copied,
     shown: document.getElementById('envBlock').textContent
   });
+}
+
+// Run both model dumps with the provider call answered locally by an error that
+// repeats what it was sent. Nothing leaves the machine.
+async function runModelDumps(echo) {
+  const realFetch = window.fetch;
+  const copied = [];
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: (t) => { copied.push(String(t)); return Promise.resolve(); } }
+  });
+  window.fetch = async () => new Response(
+    JSON.stringify({ error: { message: 'KEEPDUMP rejected ' + echo } }),
+    { status: 401, headers: { 'Content-Type': 'application/json' } });
+  const settle = async (button) => {
+    for (let i = 0; i < 200 && button.disabled; i++) await new Promise(r => setTimeout(r, 25));
+  };
+  try {
+    document.getElementById('modelDumpProvider').value = 'mistral';
+    const one = document.getElementById('modelDumpBtn');
+    one.click();
+    await settle(one);
+    const panel = document.getElementById('liveDumpList').textContent;
+    document.getElementById('copyLiveDump').click();
+    const all = document.getElementById('modelDumpAllBtn');
+    all.click();
+    await settle(all);
+    return JSON.stringify({ panel, single: copied[0] || '', all: copied[1] || '' });
+  } finally {
+    window.fetch = realFetch;
+  }
+}
+
+function readAddressBox() {
+  const row = document.getElementById('includeAddressRow');
+  const box = document.getElementById('includeAddress');
+  return JSON.stringify({
+    present: !!row && !!box,
+    visible: !!row && getComputedStyle(row).display !== 'none',
+    ticked: !!box && box.checked
+  });
+}
+
+function tickAddressBox() {
+  const box = document.getElementById('includeAddress');
+  if (box) box.click();
+  return 'true';
 }
 
 let ws;
@@ -359,6 +434,16 @@ try {
     env.environment.includes(`Page URL         : ${pageUrl}\n`), env.environment);
   check('no local file path from the error text', !everything.includes('invented-account'), env.environment);
   check('the copied block matches the prefilled one', env.copied === env.environment);
+  const loopback = await callInPage(readAddressBox);
+  check('a loopback address offers no server-address box', loopback.present && !loopback.visible, loopback);
+
+  console.log('\n  > The provider model dumps');
+  const echo = `${SECRETS.hiveBare} ${SECRETS.failShaped} ${UNSAVED}`;
+  const dumps = await callInPage(runModelDumps, echo);
+  check('the provider error reached the panel and both copies (liveness)',
+    [dumps.panel, dumps.single, dumps.all].every(t => t.includes('KEEPDUMP')), dumps);
+  const dumped = dumps.panel + dumps.single + dumps.all;
+  check('no invented credential on screen or in either copy', leaked(dumped).length === 0, leaked(dumped));
 
   console.log('\n  > Saved hive unreadable: scrubbing counts as unavailable');
   await callInPage(seedStorage, { ...seed, hive: '{not json' });
@@ -371,7 +456,44 @@ try {
   await open(pageUrl);
   check('the rules really are missing (liveness)', await evaluate('typeof WF_DEBUG') === 'undefined');
   await expectClosed('rules missing');
+  const blind = await callInPage(runModelDumps, `${SECRETS.hiveBare} ${UNSAVED}`);
+  const blindText = blind.panel + blind.single + blind.all;
+  check('rules missing: the model dumps leave the error text out',
+    leaked(blindText).length === 0 && !blindText.includes('KEEPDUMP') && blind.all.includes('left out'),
+    blind);
   await cdp('Network.setBlockedURLs', { urls: [] });
+
+  console.log('\n  > A self-hosted copy');
+  const hostedUrl = `http://${SELF_HOST}:${PORT}/help.html`;
+  const hostedSession = { ...SESSION, lastFailure: { ...SESSION.lastFailure,
+    message: `KEEPMSG request to https://${SELF_HOST}/v1 failed` } };
+  await open(hostedUrl);
+  await callInPage(seedStorage, { ...seed, session: hostedSession });
+  await open(hostedUrl);
+  const box = await callInPage(readAddressBox);
+  check('the server-address box is shown and off', box.visible && !box.ticked, box);
+  const hidden = await callInPage(readIssueAndEnvironment);
+  const hiddenQuery = hidden.url ? new URL(hidden.url).search : '';
+  const hiddenAll = hiddenQuery + decodeURIComponent(hiddenQuery) + hidden.copied + hidden.shown;
+  check('the address is reported as left out',
+    hidden.environment.includes('Page URL         : self-hosted copy (server address left out)'), hidden.environment);
+  check('the server name is nowhere, the last error included',
+    hidden.environment.includes('KEEPMSG') && !hiddenAll.includes(SELF_HOST), hidden.environment);
+  await callInPage(tickAddressBox);
+  const told = await callInPage(readIssueAndEnvironment);
+  check('ticking the box adds the address to the block and the link',
+    told.environment.includes(`Page URL         : ${hostedUrl}\n`) &&
+    told.shown === told.environment && told.copied === told.environment &&
+    told.environment.includes(`https://${SELF_HOST}/v1`), told.environment);
+
+  console.log('\n  > The public site');
+  const publicUrl = `http://waxframe.com:${PORT}/help.html`;
+  await open(publicUrl);
+  const pub = await callInPage(readAddressBox);
+  const pubEnv = await callInPage(readIssueAndEnvironment);
+  check('the public address is reported and no box is shown',
+    pub.present && !pub.visible && pubEnv.environment.includes(`Page URL         : ${publicUrl}\n`),
+    pubEnv.environment);
 
   console.log('\n  > A copy opened from disk (file://)');
   const filePage = pathToFileURL(path.join(ROOT, 'help.html')).href;

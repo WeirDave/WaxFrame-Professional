@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v378
+WaxFrame Backlog Master v379
 2026-11-29
 
 ABOUT THIS DOCUMENT
@@ -26,25 +26,16 @@ ships.
 
 
 
-v378 — THE HELP-PAGE BUNDLE IS SCRUBBED (v3.63.614).
+v379 — HELP-PAGE FOLLOW-UPS (v3.63.615).
 
-Shipped: the Help-page diagnostic bundle cleans the failure record, Deep Dive buffer, Live
-Console, failed-round details and hive values with the rules in js/wf-debug.js, which help.html
-now loads. The prefilled issue and the environment block report a copy opened from disk without
-its folder path. tools/check-help-bundle.mjs (CI browser job) builds the real bundle. Open:
-  1. A key that is no longer saved is detected only by its shape. WF_DEBUG.scrubText
-     (js/wf-debug.js) leaves these in place: GitHub fine-grained tokens (github_pat_), Groq
-     (gsk_), Hugging Face (hf_), a JWT not preceded by "Bearer", "api_key: value", "key=value"
-     outside a query string, and a client_secret query parameter. Saved keys of 12 characters
-     or more are removed by value.
-  2. The Help page's provider model dump ("Copy JSON", "Dump ALL (live)") copies a provider's
-     error text without the scrub, while "Report a bug" says keys are always stripped from
-     anything the page produces. (js/help-page.js copyDump and the Dump ALL handler)
-  3. The user manual, "The diagnostic bundle" (waxframe-user-manual.html), says document and
-     reference text are kept by default. The checkbox is off by default and the text is redacted.
-  4. The prefilled issue reports a served page's host name, which on a self-hosted copy names that
-     server. Decide whether to leave it out for hosts other than waxframe.com and localhost.
-  5. The check runs in headless Chrome. Firefox is unverified.
+Shipped: more key formats in WF_DEBUG.scrubText, cleaned model dumps, a self-hosted server's
+address left out of the bug report unless "Include this server's address" is ticked, and the user
+manual's description of the diagnostic bundle corrected. v378 is closed. Open:
+  1. A key that is no longer saved and matches no known format or field name stays in the logs
+     (for example the unprefixed keys of Mistral, Together and Cohere in plain prose). Saved keys
+     of 12 characters or more are removed by value.
+  2. An error message naming a custom AI's server goes into the prefilled issue as written; only
+     the Help page's own host name is replaced. (js/help-page.js lastErrorSummary)
 
 v377 — THE APP'S OWN POLICY VIOLATIONS ARE FIXED (v3.63.613).
 
