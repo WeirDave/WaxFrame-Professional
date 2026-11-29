@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — pricing Worker: price parsers
-//  Build: 20261115-001
+//  Build: 20261129-001
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -30,8 +30,9 @@
 //     2026-12-31, then $1.50/$7.50).
 //
 //  Covered: DeepSeek, xAI, OpenAI, Anthropic, Google (free and paid rows),
-//  Together AI, Perplexity and Mistral (all read from the provider's Markdown docs),
-//  and Cohere (read from each model's docs page).
+//  Together AI and Perplexity (both read from the provider's Markdown docs),
+//  Mistral (read from the model data in its pricing page), and Cohere (read
+//  from each model's docs page).
 //
 //  Pure and injectable: pages are passed in (or fetched through an injected
 //  fetch), so tools/pricing-worker/test-prices.mjs runs on saved pages.
@@ -465,58 +466,71 @@ export function parsePerplexity(md, modelId) {
 }
 
 // ── Mistral ──────────────────────────────────────────────────────────
-// docs.mistral.ai/inference/pricing serves the same page as Markdown when ".md" is added. Each
-// category is a table with one row per model; the id is in the "API name" column and the price
-// cell holds one line per rate:
-//   | [Mistral Small 4](/models/mistral-small-4-0-26-03) | `mistral-small-2603` | Input $0.15 /M Tokens<br>Output $0.6 /M Tokens |
-//   | [Mistral Large 4](/models/mistral-large-4-0) | `mistral-large-4` | Input $0.7 /M Tokens<br>Cached input $0.07 /M Tokens<br>Output $2.1 /M Tokens |
-// Models priced per minute, page or character have no "/M Tokens" line and are not read.
-// The page lists dated API names, but the seed tracks the "-latest" aliases (and one name that
-// differs from the page's), so those are translated here. An alias is only valid while it points
-// at the model named: mistral-large-latest is Mistral Large 3 until 2026-11-12, which the page no
-// longer lists, and Mistral Large 4 from that date.
-const MISTRAL_ALIASES = {
-  'mistral-small-latest': 'mistral-small-2603',
-  'ministral-8b-latest': 'ministral-8b-2512',
-  'mistral-large-4-0': 'mistral-large-4'
-};
-const MISTRAL_LARGE_LATEST_SWITCH = Date.UTC(2026, 10, 12);
+// docs.mistral.ai/inference/pricing draws its tables from model data the page itself carries, in
+// the framework's script pushes: self.__next_f.push([1,"..."]). Joined and unescaped, those are
+// lines of "<row id>:<JSON>", and each model in them is
+//   { "name": "Mistral Large 4", "status": "ga",
+//     "modelIds": ["mistral-large-4", "mistral-large-4-0", "mistral-large-latest"],
+//     "pricing": [ { "label": "Input", "direction": "input", "priceUsd": 0.7, "unit": "/M Tokens" },
+//                  { "label": "Cached input", "direction": "input", ... },
+//                  { "label": "Output", "direction": "output", "priceUsd": 2.1, ... } ] }
+// A model is found by the seed id in its own modelIds list, so a "-latest" alias reads whichever
+// model Mistral says it points at. Only the "Input" and "Output" rates stated per "/M Tokens" are
+// read; a model priced per minute, page or character has no such pair and is not read.
+//
+// The ".md" form of the page, read until 2026-11, no longer carries the tables.
+function nextFlightText(html) {
+  const re = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
+  let out = '';
+  for (let m; (m = re.exec(html)); ) out += JSON.parse(m[1]);
+  return out;
+}
 
-export function parseMistral(md, modelId, now) {
-  const text = String(md || '');
-  if (text.length < MIN_PAGE_TEXT) return shapeChanged('the Mistral pricing page');
-  let apiName = MISTRAL_ALIASES[modelId] || modelId;
-  if (modelId === 'mistral-large-latest') {
-    const at = now instanceof Date ? now.getTime() : Date.now();
-    if (at < MISTRAL_LARGE_LATEST_SWITCH) {
-      return { ok: false, reason: 'mistral-large-latest is not listed on Mistral\'s pricing page until 2026-11-12 (it is Mistral Large 3 until then, which the page no longer lists); keeping the last verified price' };
-    }
-    apiName = 'mistral-large-4';
+function mistralModels(html) {
+  const found = [];
+  const walk = v => {
+    if (!v || typeof v !== 'object') return;
+    // A model's own record is not searched further: it nests copies of other models
+    // (relatedModels, replacedBy), including ones the page itself no longer lists.
+    if (Array.isArray(v.modelIds)) { found.push(v); return; }
+    Object.values(v).forEach(walk);
+  };
+  for (const line of nextFlightText(html).split('\n')) {
+    if (!line.includes('"modelIds"')) continue;
+    // A row that names models but cannot be read would make them look retired, so it throws.
+    walk(JSON.parse(line.replace(/^[0-9a-f]+:/, '')));
   }
-  const lines = text.split(/\r?\n/);
-  let sawTable = false;
-  for (let i = 0; i < lines.length; i++) {
-    if (!/^\s*\|/.test(lines[i])) continue;
-    const head = mdCells(lines[i]);
-    const idCol = head.findIndex(h => /^API name$/i.test(h));
-    const priceCol = head.findIndex(h => /^Price$/i.test(h));
-    if (idCol < 0 || priceCol < 0) continue;
-    sawTable = true;
-    for (let j = i + 2; j < lines.length && /^\s*\|/.test(lines[j]); j++) {
-      const cells = mdCells(lines[j]);
-      if ((cells[idCol] || '').replace(/`/g, '').trim() !== apiName) continue;
-      const rates = String(cells[priceCol] || '').split(/<br\s*\/?>/i).map(s => s.trim());
-      const pick = label => {
-        const hits = rates.map(r => r.match(new RegExp('^' + label + '\\s+\\$\\s*([0-9]+(?:\\.[0-9]+)?)\\s*/\\s*M Tokens$', 'i'))).filter(Boolean);
-        return hits.length === 1 ? hits[0][1] : null;
-      };
-      const inp = pick('Input'), out = pick('Output');
-      if (inp === null || out === null) return shapeChanged(`the Mistral price row for ${apiName}`);
-      const label = (cells[0] || '').match(/^\[([^\]]+)\]/);
-      return good(inp, out, { pageLabel: label ? label[1] : apiName, note: apiName === modelId ? 'standard rate' : `read from ${apiName}` });
-    }
-  }
-  return sawTable ? notListed(apiName, 'Mistral\'s pricing page') : shapeChanged('the Mistral price tables');
+  return found;
+}
+
+function mistralRates(model) {
+  const pick = (label, direction) => {
+    const hits = model.pricing.filter(r => r && r.label === label && r.direction === direction && r.unit === '/M Tokens');
+    return hits.length === 1 && typeof hits[0].priceUsd === 'number' ? hits[0].priceUsd : null;
+  };
+  const inp = pick('Input', 'input'), out = pick('Output', 'output');
+  return inp === null || out === null ? null : { inp, out };
+}
+
+export function parseMistral(html, modelId) {
+  const raw = String(html || '');
+  if (raw.length < MIN_PAGE_TEXT) return shapeChanged('the Mistral pricing page');
+  let models;
+  try { models = mistralModels(raw); }
+  catch (e) { return shapeChanged('the Mistral model data'); }
+  if (!models.length) return shapeChanged('the Mistral model data');
+  const listed = models.filter(m => m.modelIds.includes(modelId));
+  const current = listed.filter(m => m.status !== 'retired');
+  if (!current.length) return notListed(modelId, 'Mistral\'s pricing page');
+  // Every entry that claims the id has to give the same two rates. One that cannot be read, or two
+  // that disagree, leaves no way to know which is charged.
+  const rates = current.map(m => Array.isArray(m.pricing) ? mistralRates(m) : null);
+  if (rates.some(r => !r || r.inp !== rates[0].inp || r.out !== rates[0].out)) return shapeChanged(`the Mistral price for ${modelId}`);
+  const model = current[0];
+  return good(rates[0].inp, rates[0].out, {
+    pageLabel: typeof model.name === 'string' ? model.name : modelId,
+    note: model.status === 'deprecated' ? 'standard rate; listed as deprecated on the page' : 'standard rate'
+  });
 }
 
 // ── Cohere ───────────────────────────────────────────────────────────
@@ -572,7 +586,7 @@ export const PRICE_SOURCES = {
   'gemini-paid': { url: 'https://aistudio.google.com/docs/pricing.md',       parse: (h, id, now) => parseGemini(h, id, 'paid', now) },
   'gemini-free': { url: 'https://aistudio.google.com/docs/pricing.md',       parse: (h, id, now) => parseGemini(h, id, 'free', now) },
   together:      { url: 'https://docs.together.ai/docs/serverless/models.md', parse: (h, id) => parseTogether(h, id) },
-  mistral:       { url: 'https://docs.mistral.ai/inference/pricing.md',      parse: (h, id, now) => parseMistral(h, id, now) },
+  mistral:       { url: 'https://docs.mistral.ai/inference/pricing',         parse: (h, id) => parseMistral(h, id) },
   // One page per model, so `url` is a function of the model id (null when the id cannot be a page name).
   perplexity:    { url: id => /^[a-z0-9][a-z0-9.-]*$/i.test(id) ? `https://docs.perplexity.ai/docs/legacy/sonar/models/${id}.md` : null, parse: (h, id) => parsePerplexity(h, id) },
   // One docs page per model; the slug is the id without its date suffix.

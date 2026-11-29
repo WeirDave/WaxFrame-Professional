@@ -4,8 +4,8 @@
 //
 // Behaviour tests for the price parsers (src/prices.js) and for how the
 // weekly refresh uses them. No network and no KV: the pages are trimmed
-// captures of the real provider pages taken 2026-10-11
-// (tools/pricing-worker/fixtures/), and fetch and KV are injected.
+// captures of the real provider pages taken 2026-10-11 (Mistral's on
+// 2026-11-29), in tools/pricing-worker/fixtures/, and fetch and KV are injected.
 //
 // The fixtures are real markup on purpose. A parser tested only against
 // text its author invented would pass and then fail on the first real
@@ -38,7 +38,7 @@ const PAGES = {
   openai: fx('openai-pricing.txt'),
   openaiIslands: fx('openai-pricing-islands.txt'),
   together: fx('together-models.md'),
-  mistral: fx('mistral-pricing.md'),
+  mistral: fx('mistral-pricing.txt'),
   pplxPro: fx('perplexity-sonar-pro.md'),
   pplxDeep: fx('perplexity-sonar-deep-research.md'),
   anthropic: fx('anthropic-pricing.txt'),
@@ -209,25 +209,51 @@ assert(!parseTogether('x'.repeat(700), 'zai-org/GLM-5.3').ok, 'a page with no pr
 assert(!parseTogether(PAGES.together.replace(/Input pricing/g, 'Cost in'), 'zai-org/GLM-5.3').ok, 'a table whose price columns were renamed is a shape change');
 
 // ── Mistral ──────────────────────────────────────────────────────────
-console.log('\nMistral — rows keyed by the API name column, "-latest" aliases translated');
-assertEqual(px(parseMistral(PAGES.mistral, 'mistral-small-latest', NOW)), [0.15, 0.6], 'mistral-small-latest reads Mistral Small 4 ($0.15 / $0.60)');
-assertEqual(px(parseMistral(PAGES.mistral, 'ministral-8b-latest', NOW)), [0.15, 0.15], 'ministral-8b-latest reads Ministral 3 8B');
-assertEqual(px(parseMistral(PAGES.mistral, 'mistral-large-4-0', NOW)), [0.7, 2.1], 'mistral-large-4-0 reads Mistral Large 4 (the cached-input line is skipped)');
-assertEqual(px(parseMistral(PAGES.mistral, 'ministral-3b-2512', NOW)), [0.1, 0.1], 'an id that is itself an API name on the page is read directly');
-assertEqual(px(parseMistral(PAGES.mistral, 'mistral-large-latest', new Date('2026-11-12T00:00:00Z'))), [0.7, 2.1], 'mistral-large-latest is Mistral Large 4 from 2026-11-12');
+console.log('\nMistral — models found by their own API id list in the page data');
+assertEqual(px(parseMistral(PAGES.mistral, 'mistral-large-latest')), [0.7, 2.1], 'mistral-large-latest reads Mistral Large 4 ($0.70 / $2.10, the cached-input rate is skipped)');
+assertEqual(px(parseMistral(PAGES.mistral, 'mistral-large-4-0')), [0.7, 2.1], 'mistral-large-4-0 reads Mistral Large 4');
+assertEqual(px(parseMistral(PAGES.mistral, 'mistral-small-latest')), [0.15, 0.6], 'mistral-small-latest reads Mistral Small 4 ($0.15 / $0.60)');
+assertEqual(px(parseMistral(PAGES.mistral, 'ministral-8b-latest')), [0.15, 0.15], 'ministral-8b-latest reads Ministral 3 8B');
+assertEqual(px(parseMistral(PAGES.mistral, 'ministral-3b-2512')), [0.1, 0.1], 'a dated id is read the same way as an alias');
+assertEqual(parseMistral(PAGES.mistral, 'mistral-large-latest').pageLabel, 'Mistral Large 4', 'the page label is the model the alias points at');
 {
-  const before = parseMistral(PAGES.mistral, 'mistral-large-latest', NOW);
-  assert(!before.ok && /until 2026-11-12/.test(before.reason), 'mistral-large-latest is Mistral Large 3 before 2026-11-12, which the page does not list, so the last verified price is kept');
+  const gone = parseMistral(PAGES.mistral, 'mistral-tiny-latest');
+  assert(!gone.ok && /is not listed on/.test(gone.reason), 'an id no model claims is reported as not listed');
+  assert(!parseMistral(PAGES.mistral, 'ministral-8b').ok, 'part of an id does not match the model');
 }
-assert(!parseMistral(PAGES.mistral, 'codestral-embed-2505', NOW).ok, 'a model with no output rate (an embedding model) is a shape change, not a guess');
-assert(!parseMistral(PAGES.mistral, 'voxtral-small-2507', NOW).ok || parseMistral(PAGES.mistral, 'voxtral-small-2507', NOW).inputPerM === 0.1, 'a model with a per-minute and a per-token input line never reads the per-minute one');
+assert(!parseMistral(PAGES.mistral, 'codestral-embed-2505').ok, 'a model with no output rate (an embedding model) is a shape change, not a guess');
+assertEqual(px(parseMistral(PAGES.mistral, 'voxtral-small-2507')), [0.1, 0.3], 'a model with a per-minute and a per-token input rate reads the per-token one');
+assert(!parseMistral(PAGES.mistral, 'voxtral-mini-transcribe-latest').ok, 'a model priced only per minute is not read');
+// The model data, unescaped, edited, and put back, to stand in for a changed page.
+const mistralData = [...PAGES.mistral.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map(m => JSON.parse(m[1])).join('');
+const mistralPage = data => `<!DOCTYPE html>${' '.repeat(600)}<script>self.__next_f.push([1,${JSON.stringify(data)}])</script>`;
+const small = data => parseMistral(mistralPage(data), 'mistral-small-latest');
+assertEqual(px(small(mistralData)), [0.15, 0.6], 'the rebuilt page reads like the captured one');
 {
-  const gone = parseMistral(PAGES.mistral, 'mistral-medium-latest', NOW);
-  assert(!gone.ok && /is not listed on/.test(gone.reason), 'a model that is not on the page is reported as not listed');
+  const bare = parseMistral('# Pricing\n\n## Generalist models\n'.repeat(30), 'mistral-small-latest');
+  assert(!bare.ok && /not in the expected shape/.test(bare.reason), 'a page with headings and no model data (what the ".md" form became) is a shape change');
+  const renamed = small(mistralData.replace(/"modelIds"/g, '"apiNames"'));
+  assert(!renamed.ok && /not in the expected shape/.test(renamed.reason), 'a renamed id list is a shape change, not "retired"');
+  const cut = small(mistralData.slice(0, mistralData.indexOf('"mistral-small-latest"') + 40));
+  assert(!cut.ok && /not in the expected shape/.test(cut.reason), 'model data that cannot be read is a shape change, not "retired"');
 }
-assert(!parseMistral('x'.repeat(700), 'mistral-small-latest', NOW).ok, 'a page with no price tables is a shape change');
-assert(!parseMistral(PAGES.mistral.replace(/\| API name \|/g, '| Name |'), 'mistral-small-latest', NOW).ok, 'a table whose id column was renamed is a shape change');
-assert(!parseMistral(PAGES.mistral.replace(/Input \$0\.15 \/M Tokens<br>Output \$0\.6 \/M Tokens/, 'Input $0.15 /M Tokens<br>Output $0.6 /Min'), 'mistral-small-latest', NOW).ok, 'an output rate in a different unit is not read as per-million-tokens');
+assert(!small(mistralData.replace(/"priceUsd"/g, '"price"')).ok, 'a renamed price field is a shape change');
+assert(!small(mistralData.replace(/"unit":"\/M Tokens"/g, '"unit":"/K Tokens"')).ok, 'a rate in a different unit is not read as per-million-tokens');
+{
+  const claimed = (status, priceUsd) => '99:' + JSON.stringify({ name: 'Other', status, modelIds: ['mistral-small-latest'], pricing: [
+    { label: 'Input', direction: 'input', priceUsd, unit: '/M Tokens' },
+    { label: 'Output', direction: 'output', priceUsd, unit: '/M Tokens' }] }) + '\n';
+  assert(!small(mistralData + claimed('ga', 9)).ok, 'two models claiming one id at different prices are not chosen between');
+  assertEqual(px(small(mistralData + claimed('retired', 9))), [0.15, 0.6], 'a retired model that still claims the id is ignored');
+  const only = small(claimed('retired', 9) + ' '.repeat(10) + '\n');
+  assert(!only.ok && /is not listed on/.test(only.reason), 'an id only a retired model claims is reported as not listed');
+  const dep = small(claimed('deprecated', 9) + ' '.repeat(10) + '\n');
+  assert(dep.ok && /deprecated/.test(dep.note), 'a listed model the page marks deprecated is read, and the note says so');
+  const nested = '99:' + JSON.stringify({ models: [{ name: 'New', status: 'ga', modelIds: ['new-model'], pricing: [], replacedBy: JSON.parse(claimed('deprecated', 9).slice(3)) }] }) + '\n';
+  const copy = small(nested);
+  assert(!copy.ok && /is not listed on/.test(copy.reason), 'a copy nested inside another model\'s record does not count as listed');
+}
+assertEqual(PRICE_SOURCES.mistral.url, 'https://docs.mistral.ai/inference/pricing', 'the HTML pricing page is read, not its ".md" form');
 
 // ── Perplexity ───────────────────────────────────────────────────────
 console.log('\nPerplexity — token rates from the model\'s own legacy page');

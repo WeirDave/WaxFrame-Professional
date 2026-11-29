@@ -1,5 +1,5 @@
-WaxFrame Backlog Master v372
-2026-11-15
+WaxFrame Backlog Master v373
+2026-11-29
 
 ABOUT THIS DOCUMENT
 ────────────────────────────────────────────────────────────
@@ -26,15 +26,20 @@ ships.
 
 
 
+v373 — MISTRAL PRICE PARSER READS THE HTML PAGE (v3.63.609).
+
+Shipped: parseMistral in tools/pricing-worker/src/prices.js reads the model data in
+docs.mistral.ai/inference/pricing, because the page's ".md" form no longer carries the tables.
+The Worker was deployed on 2026-11-29. All 45 parser-covered rows were read from Cloudflare's
+network with the same code (temporary preview Worker), all matching the stored prices. Open:
+  1. Confirm the 2026-12-06 scheduled run reports the four Mistral rows OK.
+
 v372 — COHERE PRICE PARSER AND DEPRECATED OPENAI ROWS (v3.63.608).
 
 Shipped: Cohere prices are read off each model's docs page by code (parseCohere in
 tools/pricing-worker/src/prices.js), and OpenAI rows the page marks deprecated are read instead of
 reported as not listed. Every tracked provider now has a parser. Open:
-  1. The Worker must be deployed for the weekly run to use either change, and POST /api/prices from
-     the Worker should be run once to confirm Cloudflare receives the same Cohere page source as a
-     desktop does. Both were read correctly from a desktop only.
-  2. gpt-5.4-nano is listed as deprecated by OpenAI. Decide whether to keep it in the curated list
+  1. gpt-5.4-nano is listed as deprecated by OpenAI. Decide whether to keep it in the curated list
      in js/provider-catalog.js; compare with the roster check first.
 
 v369 — ROUND COST ESTIMATE AND AUTO SPEND LIMIT (v3.63.607).
@@ -133,9 +138,8 @@ Both Gemini sources in tools/pricing-worker/src/prices.js now fetch
 aistudio.google.com/docs/pricing.md; parseGemini flattens the Markdoc to the same text the HTML
 page gave and reads it as before (the HTML path is kept). Fixture:
 tools/pricing-worker/fixtures/gemini-pricing-markdoc.md. check-price-parsers-live.mjs read all
-eight Gemini rows on 2026-11-12 and none differs from the seed. Open: the Worker must be deployed
-for this to take effect. The seed's sourceUrl fields still say ai.google.dev; they redirect
-and were left alone.
+eight Gemini rows on 2026-11-12 and none differs from the seed. The seed's sourceUrl fields
+still say ai.google.dev; they redirect and were left alone.
 
 v362 — GEMINI OMNI IS NOT A CHAT MODEL; THE ROSTER CHECK NOW SKIPS IT (v3.63.599).
 
@@ -144,7 +148,7 @@ model: $1.50 per M input, $9.00 per M text output / $12.00 per M video output, p
 no context window published. It cannot run a hive round, so it is not added to the picker or
 the pricing seed. The roster check listed it as a new model only because NON_CHAT_RE in
 tools/pricing-worker/src/roster.js had no pattern for it; "gemini-omni" is added, with both ids
-in test-roster.mjs. Open: the Worker must be deployed for the filter to take effect. Google
+in test-roster.mjs. Google
 routes requests for gemini-omni-1.1-flash to 1.2 from 2026-12-03.
 
 
@@ -155,8 +159,8 @@ missing price fields in response"): the Sonar lookup returned no usable price fo
 whose price had not changed. Mistral now has a page parser (parseMistral in
 tools/pricing-worker/src/prices.js) reading docs.mistral.ai/inference/pricing.md, with
 -latest aliases translated to the page's API names. Only Cohere is still sent to Sonar,
-so v353 item 2 now concerns Cohere only. Open: the Worker must be deployed for this to
-take effect; the same email batch listed three ROSTER NEW models not yet tracked
+so v353 item 2 now concerns Cohere only. Superseded by v373 for the source page and the alias
+handling. Open: the same email batch listed three ROSTER NEW models not yet tracked
 (chatgpt/gpt-6.1-terra, mistral/deepseek-v4-1-flash, cohere/north-mini-code-1.0).
 mistral-large-latest keeps its last verified price until 2026-11-12, then reads Large 4.
 
@@ -221,14 +225,12 @@ DeepSeek source address needs a trailing slash: without it the host serves the Q
 Start page, which has no price table.
 
 Open, in order of importance:
- 1. Confirm the DeepSeek source address with the trailing slash from Cloudflare's network
-    after the Worker deploy (POST /api/prices, expect 36 of 36 rows read).
- 2. The per-row warning marker for a retired model does not cover Together: the
+ 1. The per-row warning marker for a retired model does not cover Together: the
     watchdog (detectDeprecatedModels, js/api.js) skips providers with no MODEL_FILTERS,
     and Together has discovery: null. The load-time migration covers only the one known
     retired id; the next Together retirement needs another entry in
     RETIRED_MODEL_REPLACEMENTS (js/storage.js) or a generic check.
- 3. v353 item 2 (the Worker posting to the retired /chat/completions) concerns
+ 2. v353 item 2 (the Worker posting to the retired /chat/completions) concerns
     Mistral and Cohere only.
 
 Done under v357 and no longer open: Muse-Glimmer-30B smoke-tested as Builder on
@@ -2165,7 +2167,8 @@ Ordered by value. Item 1 is blocked on David.
            Worker differently. If one refuses, that provider's rows come
            back "could not read" and keep their price - safe, but the
            parser is then doing nothing for that provider.
-   STATE:  OPEN, blocked on David. Small.
+   STATE:  DONE 2026-11-29. All 45 covered rows were read from Cloudflare's network by the
+           same parser code in a temporary preview Worker; all matched the seed.
    WHERE:  tools/pricing-worker/README.md "Price parsers" has the command
            (same shape as the roster check's POST /api/roster).
    DONE:   The response shows "read" close to the number of covered rows

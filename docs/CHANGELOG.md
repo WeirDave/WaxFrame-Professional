@@ -1,5 +1,49 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.609 — Mistral prices are read from the HTML pricing page
+
+**Released:** 2026-11-29
+**Build:** 20261129-001
+
+### What changed
+
+**Pricing Worker (weekly price refresh)**
+
+- **Mistral.** All four Mistral rows were reported unreadable on the 2026-11-29 run: the
+  Markdown form of Mistral's pricing page no longer carries the price tables. Prices are now read
+  from the model data in the HTML page at docs.mistral.ai/inference/pricing.
+- **Model names.** A model is found by the API names Mistral lists for it, including the
+  `-latest` names, so `mistral-large-latest` follows whichever model Mistral points it at. The
+  fixed name table and the dated switch for `mistral-large-latest` are removed.
+- **When the page cannot be read.** A changed page layout, a changed price field or unit, or two
+  entries that give one name different prices leaves the last verified price in place.
+- No price changes: the four rows match the stored prices.
+
+### Verification
+- `node tools/release-check.mjs` (all stages).
+- `tools/pricing-worker/check-price-parsers-live.mjs` read all 45 parser-covered rows from the
+  live pages: 45 matching the stored prices, none missing, none unreadable.
+- The same parser code, run on Cloudflare's network from a temporary preview Worker
+  (`wrangler dev --remote`), read all 45 rows, all matching the stored prices.
+- The Worker was deployed on 2026-11-29 (version `dcab4da5-e5a1-4f09-ad27-d2dfd5842519`) and its
+  status page answered afterwards. No refresh run was triggered on the deployed Worker; the next
+  scheduled run is 2026-12-06.
+- `tools/pricing-worker/test-prices.mjs` Mistral cases are rewritten against a trimmed capture of
+  the live page.
+
+### Files changed
+`tools/pricing-worker/src/prices.js`, `tools/pricing-worker/test-prices.mjs`,
+`tools/pricing-worker/README.md`, `tools/pricing-worker/fixtures/mistral-pricing.txt` (new,
+replaces `mistral-pricing.md`), `docs/WaxFrame_Backlog_Master_v373.txt` (renamed from v372),
+plus the routine stamp sweep.
+
+### Rollback
+`wrangler rollback 08851fbd-efb4-4cad-9ff9-7d7ca06fc61e` restores the previous Worker, and
+reverting this commit restores the code. Mistral rows then report unreadable again and keep their
+last verified prices.
+
+---
+
 ## v3.63.608 — Cohere prices are read from the docs pages, and deprecated OpenAI rows are read
 
 **Released:** 2026-11-15
