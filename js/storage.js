@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — storage.js
-// Build: 20261129-005
+// Build: 20261129-006
 //
 //  COMPLETE storage layer. All WaxFrame state persistence lives
 //  here as of v3.48.0:
@@ -2011,14 +2011,15 @@ async function confirmSaveCheckpoint() {
 // destination (download anchor vs FileSystemFileHandle).
 // v3.63.537 — Checkpoint session scrubbing. Thin wrappers over
 // WF_DEBUG.scrubSessionDebug so there is exactly ONE definition of what a
-// credential looks like, shared with the Scout-bundle path. See the long
-// note on scrubSessionDebug in js/wf-debug.js for why only the three debug
-// channels are in scope and user content deliberately is not.
+// credential looks like, shared with the Scout-bundle path and, through
+// _scrubSessionBlob, with the Help-page diagnostic bundle (js/help-page.js).
+// See the long note on scrubSessionDebug in js/wf-debug.js for why only the
+// debug channels are in scope and user content deliberately is not.
 //
-// wf-debug.js loads AFTER storage.js in index.html, so WF_DEBUG is resolved
-// at call time rather than at module eval. These only ever run from a user
-// action long after both have loaded, but the guard is cheap and the
-// failure mode without it is a checkpoint that silently ships raw.
+// wf-debug.js loads AFTER storage.js in index.html and help.html, so
+// WF_DEBUG is resolved at call time rather than at module eval. These only
+// ever run long after both have loaded, but the guard is cheap and the
+// failure mode without it is a file that silently ships raw.
 //
 // FAILS CLOSED. If the scrubber is missing for any reason, the channels are
 // emptied rather than passed through. A checkpoint that restores without a
@@ -2029,8 +2030,18 @@ function _scrubSessionBlob(session) {
   if (typeof WF_DEBUG !== 'undefined' && typeof WF_DEBUG.scrubSessionDebug === 'function') {
     return WF_DEBUG.scrubSessionDebug(session);
   }
-  console.warn('[checkpoint] WF_DEBUG.scrubSessionDebug unavailable — emptying debug channels rather than exporting them raw');
-  return { ...session, lastFailure: null, ringBuffer: [], consoleHTML: '' };
+  console.warn('[export] WF_DEBUG.scrubSessionDebug unavailable — emptying debug channels rather than exporting them raw');
+  return _emptySessionDebug(session);
+}
+
+// The fail-closed copy: every debug channel scrubSessionDebug would have
+// cleaned, emptied.
+function _emptySessionDebug(session) {
+  const out = { ...session, lastFailure: null, ringBuffer: [], consoleHTML: '' };
+  if (Array.isArray(out.history)) {
+    out.history = out.history.map(h => (h && h.failDetails) ? { ...h, failDetails: '' } : h);
+  }
+  return out;
 }
 
 function _scrubSessionJSON(raw) {

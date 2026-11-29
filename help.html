@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   WaxFrame Professional — Support (break-glass page)
-  Build: 20261129-005
+  Build: 20261129-006
 
   DESIGN CONTRACT (intentional, audited exception to the usual rules):
   This page must work even when the main app is broken — corrupt style.css,
@@ -10,14 +10,15 @@
   Hardcoded hex / inline CSS here are deliberate (the no-hardcoded-hex and
   no-inline-CSS rules assume style.css is healthy; this page can't assume that).
 
-  The ONLY external scripts are js/version.js and js/storage.js — both small,
-  stable, and definition-only at load. storage.js gives us idbGet() and the
-  pure redaction functions (_redactHiveKeys / _redactSessionContent) so the
-  diagnostic bundle reuses the SAME redaction as the in-app path (single source
-  of truth — no duplicated secret-stripping logic to drift). Everything is
-  feature-detected: if storage.js fails to load, the page still renders, still
-  captures the environment, and still opens the GitHub issue — only the bundle
-  button degrades with a clear message.
+  The external scripts are definition-only at load. storage.js gives us idbGet()
+  and the redaction functions (_redactHiveKeys / _redactSessionContent /
+  _scrubSessionBlob), and wf-debug.js holds the credential-scrubbing rules, so
+  the diagnostic bundle reuses the SAME redaction as the in-app path (single
+  source of truth — no duplicated secret-stripping logic to drift). Everything
+  is feature-detected: if storage.js fails to load, the page still renders,
+  still captures the environment, and still opens the GitHub issue — only the
+  bundle button degrades with a clear message. If wf-debug.js fails to load,
+  the bundle is still built with its error and console logs left out.
 -->
 <html lang="en">
 <head>
@@ -94,7 +95,7 @@
     });
   })();
   </script>
-  <meta name="waxframe-build" content="20261129-005">
+  <meta name="waxframe-build" content="20261129-006">
   <title>Help & Troubleshooting — WaxFrame</title>
   <meta name="description" content="WaxFrame troubleshooting and diagnostics. Export a redacted diagnostic bundle, file a bug, or reset your local state when something breaks.">
   <meta name="keywords" content="WaxFrame troubleshooting, WaxFrame help, AI writing tool support, diagnostic bundle export">
@@ -517,10 +518,11 @@
   </main>
 
   <!-- Definition-only at load; feature-detected below. Safe even if they 404. -->
-  <script src="js/version.js?v=3.63.613"></script>
-  <script src="js/storage.js?v=3.63.613"></script>
-  <script src="js/provider-models.js?v=3.63.613"></script>
-  <script src="js/provider-catalog.js?v=3.63.613"></script>
-  <script src="js/help-page.js?v=3.63.613"></script>
+  <script src="js/version.js?v=3.63.614"></script>
+  <script src="js/storage.js?v=3.63.614"></script>
+  <script src="js/wf-debug.js?v=3.63.614"></script>
+  <script src="js/provider-models.js?v=3.63.614"></script>
+  <script src="js/provider-catalog.js?v=3.63.614"></script>
+  <script src="js/help-page.js?v=3.63.614"></script>
 </body>
 </html>

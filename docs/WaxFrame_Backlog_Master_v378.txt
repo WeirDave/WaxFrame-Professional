@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v377
+WaxFrame Backlog Master v378
 2026-11-29
 
 ABOUT THIS DOCUMENT
@@ -26,6 +26,26 @@ ships.
 
 
 
+v378 — THE HELP-PAGE BUNDLE IS SCRUBBED (v3.63.614).
+
+Shipped: the Help-page diagnostic bundle cleans the failure record, Deep Dive buffer, Live
+Console, failed-round details and hive values with the rules in js/wf-debug.js, which help.html
+now loads. The prefilled issue and the environment block report a copy opened from disk without
+its folder path. tools/check-help-bundle.mjs (CI browser job) builds the real bundle. Open:
+  1. A key that is no longer saved is detected only by its shape. WF_DEBUG.scrubText
+     (js/wf-debug.js) leaves these in place: GitHub fine-grained tokens (github_pat_), Groq
+     (gsk_), Hugging Face (hf_), a JWT not preceded by "Bearer", "api_key: value", "key=value"
+     outside a query string, and a client_secret query parameter. Saved keys of 12 characters
+     or more are removed by value.
+  2. The Help page's provider model dump ("Copy JSON", "Dump ALL (live)") copies a provider's
+     error text without the scrub, while "Report a bug" says keys are always stripped from
+     anything the page produces. (js/help-page.js copyDump and the Dump ALL handler)
+  3. The user manual, "The diagnostic bundle" (waxframe-user-manual.html), says document and
+     reference text are kept by default. The checkbox is off by default and the text is redacted.
+  4. The prefilled issue reports a served page's host name, which on a self-hosted copy names that
+     server. Decide whether to leave it out for hosts other than waxframe.com and localhost.
+  5. The check runs in headless Chrome. Firefox is unverified.
+
 v377 — THE APP'S OWN POLICY VIOLATIONS ARE FIXED (v3.63.613).
 
 Shipped: the letter avatar, the Live Console error arrow (including arrows in saved sessions) and
@@ -47,12 +67,10 @@ Shipped: the Content Security Policy on all 17 pages lists the hash of the inlin
 the frame-busting guard and the violation listener run (blocked since v3.63.366). The listener
 records addresses without credentials, query string or fragment, once per distinct violation.
 release-check computes the hash from each page and fails on a mismatch. Item 1 (the app's own
-violations) closed in v3.63.613. Open:
+violations) closed in v3.63.613, item 4 (the Help-page bundle) in v3.63.614. Open:
   2. The two style-src hashes are still typed strings in release-check. Compute them from the pages
      the same way as the script hash.
   3. The guard has been run in headless Chrome only. Firefox is unverified.
-  4. v359 item 7 (the Help-page bundle exports the debug channels unscrubbed) is still open;
-     confirmed for the failure record in a built file on v3.63.612.
 
 v375 — SAMPLE RUN ON THE WELCOME SCREEN (v3.63.611).
 
@@ -235,10 +253,6 @@ not taken in the same pass are open, in order of importance:
  6. A malformed hive or project blob on import can reset saved data to defaults before
     parsing finishes (js/storage.js loadSettings / importSession); stash the previous
     blobs first.
- 7. The Help-page diagnostic bundle (js/help-page.js) exports the raw failure record,
-    ring buffer and console with "Include my document" ticked, and the prefilled issue
-    carries the full file:// path. js/wf-debug.js scrubRingBuffer fails open past depth 12
-    and misses several key shapes.
  8. privacy.html and README.md say there are no other automatic outbound requests; the
     update check (js/update-check.js) calls api.github.com on page load, at most hourly.
     Disclose it or add an opt-out.

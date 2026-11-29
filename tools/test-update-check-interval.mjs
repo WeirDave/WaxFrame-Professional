@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261129-005
+// Build: 20261129-006
 // test-update-check-interval.mjs — how long the portable install's update
 // notifier trusts its last answer before it asks GitHub again.
 //

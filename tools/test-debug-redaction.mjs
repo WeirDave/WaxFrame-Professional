@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — tools/test-debug-redaction.mjs
-// Build: 20261129-005
+// Build: 20261129-006
 // ============================================================
 // Fixture-based regression test for WF_DEBUG.scrubFailureRecord, the
 // redaction pass applied to the failure record before it is written into a
@@ -164,7 +164,15 @@ check('non-string fields pass through by value', () => {
   assert.equal(out.status, 429);
   assert.equal(out.deepDive, false);
   assert.equal(out.ts, null);
-  assert.deepEqual(out.counts, { rounds: 3 });
+  // Compared as JSON: nested values are rebuilt inside the sandbox realm.
+  assert.equal(JSON.stringify(out.counts), '{"rounds":3}');
+});
+
+check('a credential nested inside the failure record is redacted', () => {
+  const out = scrub({ headers: { sent: `Bearer ${JWT}` }, warnings: [`rejected ${OPENAI_KEY}`] });
+  const text = JSON.stringify(out);
+  assert.ok(!text.includes(JWT), 'a nested object value survived');
+  assert.ok(!text.includes(OPENAI_KEY), 'a nested array value survived');
 });
 
 check('non-object input yields null rather than throwing', () => {
@@ -313,6 +321,57 @@ check('odd shapes pass through rather than throwing', () => {
   assert.equal(WF_DEBUG.scrubSessionDebug('a string'), 'a string');
   const noChannels = WF_DEBUG.scrubSessionDebug({ round: 3 });
   assert.equal(noChannels.round, 3);
+});
+
+check('a failed round\'s details in history are cleaned, its documents are not', () => {
+  const doc = `the document, which mentions ${OPENAI_KEY} on purpose`;
+  const out = WF_DEBUG.scrubSessionDebug({
+    history: [{ doc, failDetails: `Builder error: rejected ${OPENAI_KEY}` }, { doc }]
+  });
+  assert.ok(!out.history[0].failDetails.includes(OPENAI_KEY), 'history failDetails survived');
+  assert.equal(out.history[0].doc, doc, 'history document text was altered');
+  assert.equal(out.history[1].doc, doc);
+});
+
+check('a debug channel of an unexpected type is not passed through', () => {
+  const out = WF_DEBUG.scrubSessionDebug({
+    lastFailure: `rejected ${OPENAI_KEY}`,
+    ringBuffer: { only: `rejected ${OPENAI_KEY}` },
+    consoleHTML: [`rejected ${OPENAI_KEY}`]
+  });
+  assert.ok(!JSON.stringify(out).includes(OPENAI_KEY), 'a credential survived in an odd-shaped channel');
+});
+
+check('configuredKeysReadable is false when the saved hive cannot be read', () => {
+  const before = lsStore['waxframe_v2_hive'];
+  try {
+    delete lsStore['waxframe_v2_hive'];
+    assert.equal(WF_DEBUG.configuredKeysReadable(), false, 'absent hive');
+    lsStore['waxframe_v2_hive'] = '{not json';
+    assert.equal(WF_DEBUG.configuredKeysReadable(), false, 'unparseable hive');
+    lsStore['waxframe_v2_hive'] = '{"keys":"not a map"}';
+    assert.equal(WF_DEBUG.configuredKeysReadable(), false, 'keys of the wrong type');
+    lsStore['waxframe_v2_hive'] = '{"keys":{}}';
+    assert.equal(WF_DEBUG.configuredKeysReadable(), true, 'readable hive with no keys');
+  } finally {
+    if (before === undefined) delete lsStore['waxframe_v2_hive'];
+    else lsStore['waxframe_v2_hive'] = before;
+  }
+});
+
+check('the Help page loads the scrub rules before it builds anything', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'help.html'), 'utf8');
+  const rules = html.indexOf('<script src="js/wf-debug.js');
+  const page = html.indexOf('<script src="js/help-page.js');
+  assert.ok(rules !== -1, 'help.html no longer loads js/wf-debug.js');
+  assert.ok(page > rules, 'help.html loads help-page.js before the scrub rules');
+});
+
+check('the Help-page bundle routes the session through the shared scrub', () => {
+  const help = fs.readFileSync(path.join(ROOT, 'js', 'help-page.js'), 'utf8');
+  assert.ok(/sessionOut\s*=\s*scrubbed\s*\?\s*_scrubSessionBlob\(/.test(help),
+    'the Help-page bundle exports the session unscrubbed again');
+  assert.ok(/IDB_SESSION:\s*sessionOut/.test(help), 'IDB_SESSION no longer comes from sessionOut');
 });
 
 check('the Scout bundle routes BOTH session copies through the scrub', () => {

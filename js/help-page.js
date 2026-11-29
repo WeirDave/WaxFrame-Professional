@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — help-page.js
-// Build: 20261129-005
+// Build: 20261129-006
 //  Self-contained break-glass help screen behavior. Renders the
 //  version line, environment capture, copy-to-clipboard buttons,
 //  and Slack/email links. Deliberately does NOT depend on app.js
@@ -33,6 +33,41 @@
     var secLink = document.getElementById('securityLink');
     if (secLink) secLink.href = REPO + '/security/advisories/new';
 
+    // ── export scrubbing ──
+    // The rules live in js/wf-debug.js and are applied through storage.js's
+    // _scrubSessionBlob, the same pair the app's own checkpoint export uses.
+    // Both are resolved here at call time. Unavailable means either one did
+    // not load, or the saved hive cannot be read, which leaves the
+    // configured-key pass with nothing to match against. In that state the
+    // debug channels are left out of everything this page produces.
+    function scrubberReady() {
+      return typeof _scrubSessionBlob === 'function' &&
+             typeof _emptySessionDebug === 'function' &&
+             typeof WF_DEBUG !== 'undefined' &&
+             typeof WF_DEBUG.scrubSessionDebug === 'function' &&
+             typeof WF_DEBUG.scrubDeep === 'function' &&
+             typeof WF_DEBUG.configuredKeysReadable === 'function' &&
+             WF_DEBUG.configuredKeysReadable();
+    }
+
+    // What goes into the environment block, which is copied to the clipboard
+    // and prefilled into a public GitHub issue. A local copy's address is a
+    // folder path carrying the account name, so none of it is reported; a
+    // served page is reported without query string or fragment.
+    function reportablePageUrl() {
+      if (location.protocol === 'file:') return 'file:// (local copy, folder path left out)';
+      return location.origin + location.pathname;
+    }
+
+    function lastErrorSummary(lastFailure) {
+      var lf = scrubberReady() ? _scrubSessionBlob({ lastFailure: lastFailure }).lastFailure : null;
+      if (!lf) return 'recorded (details left out: they could not be scrubbed)';
+      // Scrubbed first, shortened second: a cut through the middle of a key
+      // leaves a fragment no rule matches.
+      var line = String(lf.code || lf.status || 'error') + (lf.message ? (' — ' + String(lf.message)) : '');
+      return line.replace(/file:\/\/[^\s"'<>]*/gi, 'file://[path left out]').slice(0, 200);
+    }
+
     // ── environment capture ──
     var envText = 'gathering…';
     function buildEnvText(extra) {
@@ -40,7 +75,7 @@
       var lines = [
         'WaxFrame version : ' + APP_VER,
         'Build            : ' + APP_BLD,
-        'Page URL         : ' + location.href,
+        'Page URL         : ' + reportablePageUrl(),
         'Browser (UA)     : ' + (nav.userAgent || 'unknown'),
         'Platform         : ' + (nav.platform || (nav.userAgentData && nav.userAgentData.platform) || 'unknown'),
         'Language         : ' + (nav.language || 'unknown'),
@@ -74,10 +109,7 @@
       try {
         if (typeof idbGet === 'function') {
           var s = await idbGet();
-          if (s && s.lastFailure) {
-            var lf = s.lastFailure;
-            lastErr = (lf.code || lf.status || 'error') + (lf.message ? (' — ' + String(lf.message).slice(0, 160)) : '');
-          }
+          if (s && s.lastFailure) lastErr = lastErrorSummary(s.lastFailure);
         }
       } catch (e) { /* ignore — best effort */ }
 
@@ -485,7 +517,7 @@
     // browsers share localStorage between tabs on the same origin, so when
     // the user clicks here and then refreshes / opens WaxFrame, wf-debug.js
     // reads '1' from localStorage on init and starts capturing immediately.
-    // No round-trip needed and we don't need wf-debug.js loaded on this page.
+    // No round-trip needed, and this button works without wf-debug.js.
     var enableDeepDiveBtn = document.getElementById('enableDeepDiveBtn');
     var deepDiveStatus = document.getElementById('deepDiveStatus');
     if (enableDeepDiveBtn) {
@@ -518,7 +550,7 @@
       });
     }
 
-    // ── diagnostic bundle (reuses storage.js redaction; own assembly) ──
+    // ── diagnostic bundle (reuses the shared redaction; own assembly) ──
     var bundleBtn = document.getElementById('bundleBtn');
     var bundleStatus = document.getElementById('bundleStatus');
 
@@ -580,10 +612,32 @@
           return;
         }
 
-        // Always strip credentials from the hive.
+        var scrubbed = scrubberReady();
+
+        // Always strip credentials from the hive. _redactHiveKeys blanks the
+        // key fields; the scrub pass catches a credential riding in a value,
+        // such as a custom endpoint address.
         var hiveOut = _redactHiveKeys(hiveRaw);
+        if (hiveOut) {
+          var hiveObj = JSON.parse(hiveOut);
+          if (scrubbed) hiveObj = WF_DEBUG.scrubDeep(hiveObj);
+          else if (hiveObj && typeof hiveObj === 'object') {
+            // Those values cannot be checked, so they are left out.
+            delete hiveObj.customAIs;
+            delete hiveObj.customAIConfigs;
+            if (!hiveObj.keys || typeof hiveObj.keys !== 'object') delete hiveObj.keys;
+          }
+          hiveOut = JSON.stringify(hiveObj);
+        }
+        // The debug channels are cleaned whether or not content is included.
+        // The documents in the session pass through unchanged.
+        var sessionOut = null;
+        if (sessionIDB && typeof sessionIDB === 'object') {
+          sessionOut = scrubbed ? _scrubSessionBlob(sessionIDB)
+                     : (typeof _emptySessionDebug === 'function' ? _emptySessionDebug(sessionIDB) : null);
+        }
         // Content redaction (default ON for the public-issue path).
-        var sessionOut = (redactContent && sessionIDB) ? _redactSessionContent(sessionIDB) : sessionIDB;
+        if (redactContent && sessionOut) sessionOut = _redactSessionContent(sessionOut);
         var projectOut = (redactContent && projectRaw) ? redactProjectContent(projectRaw) : projectRaw;
 
         var bundle = {
@@ -594,6 +648,7 @@
           _waxframe_build: APP_BLD,
           _waxframe_diagnostic_ts: Date.now(),
           _waxframe_content_redacted: redactContent,
+          _waxframe_debug_logs_omitted: !scrubbed,
           LS_HIVE: hiveOut,
           LS_PROJECT: projectOut,
           IDB_SESSION: sessionOut,
@@ -614,7 +669,12 @@
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
 
-        setBundleStatus('✓ Downloaded ' + filename + ' — keys removed' + (redactContent ? ', content redacted' : '') + '. Now drag it into your GitHub issue.', 'ok');
+        var contentNote = redactContent ? ', content redacted' : ', document text included as written';
+        if (scrubbed) {
+          setBundleStatus('✓ Downloaded ' + filename + ' — keys removed' + contentNote + '. Now drag it into your GitHub issue.', 'ok');
+        } else {
+          setBundleStatus('⚠ Downloaded ' + filename + ' — saved keys removed' + contentNote + '. Error and console logs were left out because they could not be scrubbed.', 'warn');
+        }
       } catch (e) {
         setBundleStatus('⚠ Could not build the bundle: ' + (e && e.message ? e.message : e), 'err');
       } finally {

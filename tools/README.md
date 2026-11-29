@@ -60,6 +60,7 @@ person to read the result, and `release-check.mjs` stays dependency-free.
 | `check-html-injection.mjs` | Touching anything that renders user, AI, or imported text, the letter avatar, or the console error arrow | Chrome |
 | `check-file-protocol.mjs` | Touching the pdf.js loader or the vendored pdf.js builds | Chrome |
 | `check-export-redaction.mjs` | Touching anything that lands in a Scout bundle or a checkpoint | Chrome |
+| `check-help-bundle.mjs` | Touching `help.html`, `js/help-page.js`, or the scrub rules in `js/wf-debug.js` | Chrome |
 | `check-import-bounds.mjs` | Touching document import or anything that writes `LS_PROJECT` | Chrome |
 | `check-hostile-provider.mjs` | Touching the model-server import, `makeCleanProviderId`, or the budget/param learning path | Chrome |
 | `check-pdf-shapes.mjs` | Touching PDF extraction or either vendored pdf.js build | Chrome |
@@ -136,6 +137,15 @@ the same file. Which is what shipped: `bundleForScout()` scrubs
 `checkpoint.IDB_SESSION` straight from `idbGet()` — carrying `lastFailure`,
 `ringBuffer` and `consoleHTML` verbatim. A redaction control is worth exactly
 what the shipped file says it is worth, so this reads the shipped file.
+
+**`check-help-bundle.mjs`** — the Help page builds its own diagnostic bundle and
+its own prefilled GitHub issue, so the export check above says nothing about
+either. This loads the real `help.html`, seeds saved state with invented
+credentials, clicks the real buttons, and searches every byte that comes out:
+the bundle with the document box unticked and ticked, the issue link, the copied
+environment block, a copy opened over `file://`, and the two states in which
+scrubbing is unavailable. Document text must arrive unchanged when the box is
+ticked.
 
 **`check-import-bounds.mjs`** — generates a decompression bomb with the
 project's own vendored JSZip (never committed — a public repo has no business

@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — wf-debug.js
-// Build: 20261129-005
+// Build: 20261129-006
 //
 //  Two-layer Troubleshooting + Deep Dive system (v3.28.0+).
 //  Pulled out of app.js in v3.43.0 as part of the cross-cutting
@@ -43,6 +43,10 @@
 //  runtime in captureFailure), BEFORE app.js (app.js has 42
 //  references to WF_DEBUG, plus HTML onclick handlers reference
 //  the render/copy/toggle functions).
+//
+//  help.html loads this file too, for the scrub methods only
+//  (scrubText, scrubDeep, scrubSessionDebug), so that nothing at
+//  the top level may depend on app.js.
 //
 //  External dependencies (live in app.js — wf-debug calls them
 //  at runtime after both scripts have loaded):
@@ -255,18 +259,16 @@ window.WF_DEBUG = {
 
   scrubFailureRecord(rec) {
     if (!rec || typeof rec !== 'object') return null;
-    const clean = (v) => this.scrubText(v);
     const out = {};
     for (const k of Object.keys(rec)) {
-      let v = rec[k];
-      if (typeof v === 'string') {
-        v = clean(v);
-        // A verbose gateway error should not be able to smuggle a megabyte
-        // into the bundle either.
-        if (k === 'raw' && v.length > 4000) {
-          v = v.slice(0, 4000) + `
+      // v3.63.614 — nested values are walked too. A failure context may carry
+      // an object or an array, and those were copied through untouched.
+      let v = this.scrubDeep(rec[k]);
+      // A verbose gateway error should not be able to smuggle a megabyte
+      // into the bundle either.
+      if (k === 'raw' && typeof v === 'string' && v.length > 4000) {
+        v = v.slice(0, 4000) + `
 […truncated ${(rec[k].length - 4000).toLocaleString()} chars for bundle export]`;
-        }
       }
       out[k] = v;
     }
@@ -282,6 +284,10 @@ window.WF_DEBUG = {
   // included). All three are written by capture paths that do NOT scrub —
   // captureFailure and captureRound store what they were handed.
   //
+  // v3.63.614 — each failed round's `failDetails` in history is treated the
+  // same way. It is provider error text, and rounds saved by older versions
+  // hold it unscrubbed.
+  //
   // That was fine while the session stayed in IndexedDB. It stopped being
   // fine when two export surfaces started shipping the blob whole:
   // bundleForScout embeds it at checkpoint.IDB_SESSION, and
@@ -290,14 +296,15 @@ window.WF_DEBUG = {
   // lastFailure and liveConsole, the hive's API keys — so each file
   // carried a redacted copy and a raw one, and the raw one won.
   //
-  // Scope is deliberately the three debug channels and nothing else.
-  // docText, history and the reference docs are the USER'S CONTENT and a
-  // checkpoint has to restore them byte for byte; running a redaction pass
-  // over a document that happens to contain a key-shaped string would
-  // corrupt the restore. Credentials do not belong in those fields in the
-  // first place, and if one is there the user put it there knowingly.
+  // Scope is deliberately the debug channels and nothing else. docText,
+  // the documents, notes and AI responses in history and the reference docs
+  // are the USER'S CONTENT and a checkpoint has to restore them byte for
+  // byte; running a redaction pass over a document that happens to contain a
+  // key-shaped string would corrupt the restore. Credentials do not belong
+  // in those fields in the first place, and if one is there the user put it
+  // there knowingly.
   //
-  // Returns a shallow copy with the three channels cleaned. Never throws:
+  // Returns a shallow copy with the debug channels cleaned. Never throws:
   // an export path must not be able to fail because a session was an odd
   // shape.
   scrubSessionDebug(session) {
@@ -306,12 +313,20 @@ window.WF_DEBUG = {
       const out = { ...session };
       if (out.lastFailure && typeof out.lastFailure === 'object') {
         out.lastFailure = this.scrubFailureRecord(out.lastFailure);
+      } else if (typeof out.lastFailure === 'string') {
+        out.lastFailure = this.scrubText(out.lastFailure);
       }
-      if (typeof out.consoleHTML === 'string') {
-        out.consoleHTML = this.scrubText(out.consoleHTML);
+      if (out.consoleHTML !== undefined) {
+        // Anything but text in this channel is not a console transcript.
+        out.consoleHTML = typeof out.consoleHTML === 'string' ? this.scrubText(out.consoleHTML) : '';
       }
-      if (Array.isArray(out.ringBuffer)) {
+      if (out.ringBuffer !== undefined) {
         out.ringBuffer = this.scrubRingBuffer(out.ringBuffer);
+      }
+      if (Array.isArray(out.history)) {
+        out.history = out.history.map(h => (h && h.failDetails)
+          ? { ...h, failDetails: this.scrubDeep(h.failDetails) }
+          : h);
       }
       return out;
     } catch (e) {
@@ -319,8 +334,26 @@ window.WF_DEBUG = {
       // EMPTY rather than raw — a bundle missing its ring buffer is a
       // diagnostic inconvenience, a bundle leaking one is not.
       try {
-        return { ...session, lastFailure: null, ringBuffer: [], consoleHTML: '' };
+        const out = { ...session, lastFailure: null, ringBuffer: [], consoleHTML: '' };
+        if (Array.isArray(out.history)) {
+          out.history = out.history.map(h => (h && h.failDetails) ? { ...h, failDetails: '' } : h);
+        }
+        return out;
       } catch (e2) { return null; }
+    }
+  },
+
+  // Whether the by-value pass in _scrubKnownKeys has anything to read. A page
+  // that cannot read the saved hive cannot match the keys that no shape rule
+  // describes, so an export built there has to treat scrubbing as unavailable.
+  configuredKeysReadable() {
+    try {
+      const hive = JSON.parse(localStorage.getItem(
+        (typeof LS_HIVE === 'string') ? LS_HIVE : 'waxframe_v2_hive'));
+      return !!hive && typeof hive === 'object' &&
+        (hive.keys === undefined || (!!hive.keys && typeof hive.keys === 'object'));
+    } catch (e) {
+      return false;
     }
   },
 
@@ -328,6 +361,11 @@ window.WF_DEBUG = {
   // to any depth rather than guessing at a field list — the field that
   // carries the secret next release is the one nobody listed.
   scrubRingBuffer(buf) {
+    return this.scrubDeep(buf);
+  },
+
+  // Every string in a value of any shape, through scrubText.
+  scrubDeep(value) {
     const walk = (v, depth) => {
       // Fail closed: a subtree this deep is not walked, so it is not shipped.
       if (depth > 12) return '[TRUNCATED]';
@@ -340,7 +378,7 @@ window.WF_DEBUG = {
       }
       return v;
     };
-    return walk(buf, 0);
+    return walk(value, 0);
   },
 
   // ── Capture (Troubleshooting always-on lightweight) ──

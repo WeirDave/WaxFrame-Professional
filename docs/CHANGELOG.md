@@ -1,5 +1,64 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.614 — The Help-page diagnostic bundle removes credentials from its logs
+
+**Released:** 2026-11-29
+**Build:** 20261129-006
+
+### What changed
+
+**Security (Help page)**
+
+- **Error and console logs are cleaned.** With "Include my document & reference text" ticked,
+  "Download diagnostic bundle" exported the last error record, the Deep Dive capture buffer and
+  the Live Console as stored. They are now cleaned with the same rules as checkpoints and Scout
+  bundles, which remove recognised key formats and saved API keys of 12 characters or more.
+- **Failed-round details are cleaned.** The error detail stored with a failed round is cleaned in
+  the Help-page bundle with the box ticked or unticked, and in checkpoints and Scout bundles.
+- **Custom AI addresses are cleaned.** A password or key written inside an endpoint address is
+  removed from the Help-page bundle.
+- **Nested error fields are cleaned.** Values nested inside an error record are cleaned in every
+  export that carries it.
+- **Document text is unchanged.** When the box is ticked, the document, reference text, notes and
+  AI responses are exported as written, and the status line says "document text included as
+  written".
+- **Logs are left out when they cannot be cleaned.** If the cleaning rules do not load, or saved
+  settings cannot be read, the bundle omits the error and console logs and the custom AI settings,
+  and the status line says the logs were left out.
+- **Bug report address.** Under "Report a bug", "Open bug report on GitHub", and "Copy
+  environment" under "Support info", report a copy opened from disk without its folder path, and a
+  served page without its query string or fragment.
+- **Last recorded error.** The error line in that environment block is cleaned before it is
+  shortened, and local file addresses in it are removed.
+
+### Known limits
+
+- A key that is no longer saved and has no recognised format is not detected. See backlog v378.
+
+### Verification
+
+- `node tools/release-check.mjs` (all stages).
+- `tools/check-help-bundle.mjs`, new and run by the CI browser job, loads the real Help page with
+  invented credentials in saved state, builds the bundle with the box unticked and ticked, and
+  finds none of them in either file, in the bug report link or in the copied environment. It also
+  covers a copy opened from disk and both states in which cleaning is unavailable. Run against
+  v3.63.613, 24 of its checks fail.
+- The nine browser checks in `tools/` pass.
+- Firefox was not tested.
+
+### Files changed
+
+`help.html`, `js/help-page.js`, `js/wf-debug.js`, `js/storage.js`, `tools/check-help-bundle.mjs`
+(new), `tools/test-debug-redaction.mjs`, `tools/README.md`,
+`.github/workflows/release-check.yml`, `docs/WaxFrame_Backlog_Master_v378.txt` (renamed from
+v377), plus the routine stamp sweep.
+
+### Rollback
+
+Revert this commit.
+
+---
+
 ## v3.63.613 — Letter avatars are styled again; the app's own policy violations are fixed
 
 **Released:** 2026-11-29

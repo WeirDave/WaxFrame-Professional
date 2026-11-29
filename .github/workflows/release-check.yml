@@ -163,6 +163,11 @@ jobs:
           WF_CHROME: ${{ steps.chrome.outputs.path }}
         run: node tools/check-export-redaction.mjs
 
+      - name: Security check - Help-page bundle and prefilled issue
+        env:
+          WF_CHROME: ${{ steps.chrome.outputs.path }}
+        run: node tools/check-help-bundle.mjs
+
       - name: Security check - import bounds
         env:
           WF_CHROME: ${{ steps.chrome.outputs.path }}
