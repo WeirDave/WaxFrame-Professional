@@ -520,11 +520,11 @@ const REQUIRED_CSP_DIRECTIVES = [
   // handler gone, 'unsafe-inline' can drop again and the head-guard
   // sha256 pins the pre-paint inline <script> in its place.
   //
-  // The head-guard hash below is for the CURRENT content of the v3.63.345
-  // clickjacking + CSP-violation block (recomputed in v3.63.366 because
-  // the original v3.63.353 hash was for a different content snapshot).
+  // The <script> hash is deliberately NOT listed here. A typed copy of it
+  // proves only that two strings agree, not that either matches the script.
+  // The "Inline <script> CSP hash" stage computes it from each page.
   // CSP3 rule: when ANY hash is present in a script-src directive,
-  // 'unsafe-inline' is ignored — so keeping the hash here AND a stray
+  // 'unsafe-inline' is ignored — so keeping the hash AND a stray
   // 'unsafe-inline' would silently re-block the dynamic handlers. The
   // dedicated "must NOT contain 'unsafe-inline'" check below catches
   // any future regression.
@@ -538,7 +538,6 @@ const REQUIRED_CSP_DIRECTIVES = [
   // it the browser refuses eval / Function / string timers. The check below
   // fails the build if it returns. 'wasm-unsafe-eval' is permitted: it lets
   // pdf.js use its optional WebAssembly decoders and does not enable eval().
-  "'sha256-7Y4L6Gvf5pUX/QazVPPy8L2NNVJXPiwOtKXXiGsW4Kg='",  // <script> head guard (clickjacking + CSP-violation listener)
   //
   // v3.63.380 — style-src strict CLOSE-OUT. The v3.63.367 → v3.63.379
   // arc migrated every inline `style="display:none*"` attribute in the
@@ -946,6 +945,56 @@ for (const file of htmlFiles) {
     ok(`${r}: 1 inline <script> (the head guard)`);
   } else {
     fail(r, `expected exactly 1 inline <script> (the v3.63.345 head guard); found ${inlineCount}. v3.63.352 extracted every other inline block to external js/*.js files — extract any new inline content the same way before merging.`);
+  }
+}
+
+// ── Inline <script> CSP hash ────────────────────────────────
+
+section('Inline <script> CSP hash (script-src lists what each page runs)');
+
+// A browser runs an inline script under this policy only when script-src
+// lists the sha256 of its exact content. From v3.63.366 the pinned value did
+// not match the head guard: every browser refused it on every page, so the
+// clickjacking guard and the CSP violation listener never ran. The stages
+// above stayed green because they compared each policy with a string typed
+// into this file. The hash is computed from each page here instead.
+//
+// Comments and element bodies are consumed in document order, so a <script>
+// quoted inside a comment is ignored and a comment marker inside a script is
+// part of that script. The HTML parser turns CRLF and CR into LF before the
+// browser hashes, so the same is done here.
+const HTML_BLOCK_RE = /<!--[\s\S]*?--!?>|<(script|style)\b([^>]*)>([\s\S]*?)<\/\1\b[^>]*>/gi;
+
+for (const file of htmlFiles) {
+  const r = rel(file);
+  const content = read(file);
+  const inline = [];
+  let policy = '';
+  for (const m of content.matchAll(HTML_BLOCK_RE)) {
+    const [, tag, attrs, body] = m;
+    if (!tag || tag.toLowerCase() !== 'script') continue;       // comment or <style>
+    if (/(^|\s)src\s*=/i.test(attrs)) continue;                 // external script
+    if (/\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue; // data, not run
+    const digest = createHash('sha256').update(body.replace(/\r\n?/g, '\n'), 'utf8').digest('base64');
+    inline.push({ source: `'sha256-${digest}'`, line: content.slice(0, m.index).split('\n').length });
+  }
+  const outsideComments = stripComments(content);
+  const cspMatch = outsideComments.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
+  if (cspMatch) policy = cspMatch[1];
+  // script-src-elem, when present, is what governs a <script> element.
+  const directive = policy.match(/(?:^|;)\s*script-src-elem\s+([^;]+)/) || policy.match(/(?:^|;)\s*script-src\s+([^;]+)/);
+  const listed = directive ? directive[1].trim().split(/\s+/).filter(s => s.startsWith("'sha256-")) : [];
+
+  const blocked = inline.filter(s => !listed.includes(s.source));
+  const unused = listed.filter(h => !inline.some(s => s.source === h));
+  for (const s of blocked) {
+    fail(r, `CSP script-src does not list the hash of this page's inline <script>, so the browser refuses to run it. Expected ${s.source}; listed: ${listed.join(' ') || '(none)'}`, s.line);
+  }
+  for (const h of unused) {
+    fail(r, `CSP script-src lists ${h}, which matches no inline <script> on this page — remove it or update it`);
+  }
+  if (!blocked.length && !unused.length) {
+    ok(`${r}: ${inline.length} inline <script>, hash listed in script-src`);
   }
 }
 

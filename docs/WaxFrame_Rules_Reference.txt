@@ -37,8 +37,10 @@ CORE CODE CONSTRAINTS
   Modal max-widths stay inside 1366 - 48px overlay padding = 1318px usable.
 - STRICT CSP IS LIVE AND ENFORCED (since v3.63.366). script-src is 'self'
   plus 'wasm-unsafe-eval' (pdf.js's optional WebAssembly decoders) plus one
-  sha256-pinned head guard. 'unsafe-eval' was removed in v3.63.605; the gate
-  fails if it returns. Zero inline on*= handlers;
+  sha256-pinned head guard. The gate computes that hash from each page and
+  fails when script-src does not list it, so an edit to the head guard must
+  update the policy on every page. 'unsafe-eval' was removed in v3.63.605;
+  the gate fails if it returns.Zero inline on*= handlers;
   exactly ONE inline <script> per page, the head guard. release-check
   ratchets both counts, so any new inline JS fails the gate. A new HTML
   page needs an INLINE_HANDLER_BUDGET entry in tools/release-check.mjs.
@@ -157,7 +159,8 @@ RELEASE CEREMONY (every release)
         uses fetch-depth: 0 so tags are present in CI.
     Checks 5-19 cover: CSP meta tags, the clickjacking guard and CSP
     violation listener, vendored library version floors, the inline-
-    handler and inline-script ratchets, prompt/DEFAULTS equivalence,
+    handler and inline-script ratchets, the inline-script CSP hash,
+    prompt/DEFAULTS equivalence,
     pricing coverage, Pricing Worker review-gate behaviour, provider
     extractor fixtures, Scout-bundle redaction fixtures, server AI
     eligibility, Claude relay security, the vendored dependency

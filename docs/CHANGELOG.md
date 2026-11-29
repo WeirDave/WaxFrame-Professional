@@ -1,5 +1,67 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.612 — The clickjacking guard and security-policy listener run again
+
+**Released:** 2026-11-29
+**Build:** 20261129-004
+
+### What changed
+
+**Security (all pages)**
+
+- **Head script allowed to run.** Every page carries one inline script, which the Content Security
+  Policy must list by its hash. The listed hash did not match the script from v3.63.366 through
+  v3.63.611, so browsers refused to run it. The policy on all 17 pages now lists the matching hash.
+- **Clickjacking guard.** A WaxFrame page loaded inside a frame on another site stays hidden if it
+  cannot take over the window.
+- **Violation listener.** Actions the policy blocks are written to the browser console as `[CSP]`
+  warnings and, in the main app, to the Deep Dive capture buffer, which is saved with the session
+  and included in checkpoints and Scout bundles.
+- **Addresses in those entries are shortened.** A blocked address is recorded as scheme, host and
+  port. A source file is recorded without its query string or fragment, and a file on disk as
+  `file:`. Credentials, paths of blocked addresses and local folder names are left out.
+- **One entry per violation.** A repeating violation is recorded once, so it does not push round
+  captures out of the 200-entry buffer.
+
+**Release gate**
+
+- `tools/release-check.mjs` computes the hash of each page's inline script and fails when
+  `script-src` does not list it, or lists a hash that matches no script on the page. The typed copy
+  of the hash is gone from the gate.
+
+### Known limits
+
+- Some screens still cause policy violations, now recorded: the letter avatar of a custom AI that
+  has no icon, and the arrow on a Live Console error line. The arrow works. See backlog v376.
+
+### Verification
+
+- `node tools/release-check.mjs` (all stages). The new stage failed on all 17 pages with the old
+  hash and passes with the new one.
+- In headless Chrome, all 17 pages over http and from disk: visible, listener active, no policy
+  message on load. With the old hash every one of those loads reported the blocked script.
+- Framing: `index.html`, `help.html` and `open-webui-setup.html` stayed hidden inside a
+  cross-origin frame and a sandboxed frame. A same-origin frame handed the window to the framed
+  page. The "Verify" panel's PDF preview loaded with no violation, and a page opened in a new window
+  stayed visible.
+- Exports: Scout bundle, checkpoint, content-redacted session and Help-page bundle were built with
+  recorded violations in the buffer. No test credential from a blocked address appeared in them,
+  and a saved session holding the entries reloaded without errors.
+- The eight browser checks in `tools/` pass.
+- Firefox was not tested.
+
+### Files changed
+
+All 17 HTML pages (policy hash and head script), `tools/release-check.mjs`,
+`docs/WaxFrame_Rules_Reference.txt`, `docs/WaxFrame_Backlog_Master_v376.txt` (renamed from v375),
+plus the routine stamp sweep.
+
+### Rollback
+
+Revert this commit.
+
+---
+
 ## v3.63.611 — See a sample run from the welcome screen, no API key needed
 
 **Released:** 2026-11-29

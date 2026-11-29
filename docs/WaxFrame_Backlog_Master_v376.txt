@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v375
+WaxFrame Backlog Master v376
 2026-11-29
 
 ABOUT THIS DOCUMENT
@@ -25,6 +25,26 @@ ships.
 
 
 
+
+v376 — THE HEAD GUARD RUNS AGAIN (v3.63.612).
+
+Shipped: the Content Security Policy on all 17 pages lists the hash of the inline head script, so
+the frame-busting guard and the violation listener run (blocked since v3.63.366). The listener
+records addresses without credentials, query string or fragment, once per distinct violation.
+release-check computes the hash from each page and fails on a mismatch. Open:
+  1. The app causes policy violations of its own, which the listener now records. Fix each source:
+     a. js/app.js makeAiAvatarHTML writes a style="" attribute, so the browser drops the styling of
+        the letter avatar (custom AI with no matching icon). Build it as makeAiAvatar does.
+     b. js/app.js consoleLog sets an onclick attribute on the error-line arrow (the click is handled
+        by delegation in js/helper-handlers.js), and js/storage.js sanitizeConsoleHTML parses the
+        same attribute on restore. Carry the id in a data- attribute.
+     c. js/app-bootstrap.js _wfHostedServerNoticeHTML writes a style="" attribute (found by reading,
+        not run). Use a class.
+  2. The two style-src hashes are still typed strings in release-check. Compute them from the pages
+     the same way as the script hash.
+  3. The guard has been run in headless Chrome only. Firefox is unverified.
+  4. v359 item 7 (the Help-page bundle exports the debug channels unscrubbed) is still open;
+     confirmed for the failure record in a built file on v3.63.612.
 
 v375 — SAMPLE RUN ON THE WELCOME SCREEN (v3.63.611).
 

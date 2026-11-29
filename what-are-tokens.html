@@ -1,6 +1,6 @@
 <!-- ============================================================
      WaxFrame — what-are-tokens.html
-     Build: 20261129-003
+     Build: 20261129-004
      Author: WeirDave (R David Paine III) | License: AGPL-3.0
      GitHub: github.com/WeirDave/WaxFrame-Professional
      ============================================================ -->
@@ -25,7 +25,7 @@
        only -- no blanket http: allowance. Remote server-mode endpoints
        (enterprise Open WebUI, etc.) already work via the https:
        source and need no exception. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-7Y4L6Gvf5pUX/QazVPPy8L2NNVJXPiwOtKXXiGsW4Kg='; style-src 'self' 'sha256-bQY2E+lKIxmgh8LMogBp9rdv0Dv7ap3tp2TdMtYuYYo=' 'sha256-hdqL9dwb/eI2C+1dFzfMlqXVyj8sPJpj9zPJpvG5jzs='; font-src 'self' data: https:; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wCN8jY1TZ2u5XfwyNDZnbCsVqbuP3bCtbcUqlKTQrRY='; style-src 'self' 'sha256-bQY2E+lKIxmgh8LMogBp9rdv0Dv7ap3tp2TdMtYuYYo=' 'sha256-hdqL9dwb/eI2C+1dFzfMlqXVyj8sPJpj9zPJpvG5jzs='; font-src 'self' data: https:; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <!-- v3.63.345 — Clickjacking guard + CSP violation listener.
        Frame-busting: GitHub Pages cannot set the HTTP frame-ancestors
        directive, so this client-side check hides the page if we detect
@@ -45,26 +45,42 @@
       try { window.top.location = window.self.location; } catch (e) {}
     }
     document.addEventListener("securitypolicyviolation", function (e) {
+      // This entry is saved with the session and exported in diagnostic files,
+      // so addresses are cut down: no credentials, query string or fragment.
+      var trim = function (u, keepPath) {
+        try {
+          var p = new URL(u);
+          if (p.origin === "null") return p.protocol;
+          return keepPath ? p.origin + p.pathname : p.origin;
+        } catch (_) { return String(u || ""); }
+      };
       var msg = {
         kind: "csp-violation",
         directive: e.violatedDirective,
-        blockedURI: e.blockedURI,
-        sourceFile: e.sourceFile,
+        blockedURI: trim(e.blockedURI, false),
+        sourceFile: trim(e.sourceFile, true),
         line: e.lineNumber,
         col: e.columnNumber,
         ts: Date.now()
       };
       try { console.warn("[CSP]", msg); } catch (_) {}
       try {
-        if (window.WF_DEBUG && Array.isArray(window.WF_DEBUG.ringBuffer)) {
-          window.WF_DEBUG.ringBuffer.push(msg);
-          if (window.WF_DEBUG.ringBuffer.length > 200) window.WF_DEBUG.ringBuffer.shift();
-        }
+        var ring = window.WF_DEBUG && window.WF_DEBUG.ringBuffer;
+        if (!Array.isArray(ring)) return;
+        // One entry per distinct violation: a repeating one must not push the
+        // round captures out of the 200-entry buffer.
+        var seen = ring.some(function (r) {
+          return r && r.kind === msg.kind && r.directive === msg.directive &&
+            r.blockedURI === msg.blockedURI && r.sourceFile === msg.sourceFile && r.line === msg.line;
+        });
+        if (seen) return;
+        ring.push(msg);
+        if (ring.length > 200) ring.shift();
       } catch (_) {}
     });
   })();
   </script>
-  <meta name="waxframe-build" content="20261129-003">
+  <meta name="waxframe-build" content="20261129-004">
   <title>What Are AI Tokens? — WaxFrame Reference</title>
   <meta name="description" content="Understand how AI tokens work, what they cost, and how WaxFrame uses them during multi-AI document refinement rounds.">
   <meta name="keywords" content="what are AI tokens, AI token pricing explained, LLM token cost">
@@ -79,7 +95,7 @@
   <meta name="twitter:description" content="Understand how AI tokens work, what they cost, and how WaxFrame uses them during multi-AI document refinement rounds.">
   <meta name="twitter:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <link rel="icon" type="image/png" href="images/Waxframe_logo_v19.png">
-  <link rel="stylesheet" href="style.css?v=3.63.611">
+  <link rel="stylesheet" href="style.css?v=3.63.612">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -434,13 +450,13 @@
 </div>
 
 
-<script src="js/theme.js?v=3.63.611"></script>
-<script src="lib/docx.min.js?v=3.63.611"></script>
-<script src="js/docx-export.js?v=3.63.611"></script>
-<script src="js/nav-helper.js?v=3.63.611"></script>
-<script src="js/license-helper.js?v=3.63.611"></script>
-<script src="js/update-check.js?v=3.63.611"></script>
-<script src="js/helper-handlers.js?v=3.63.611"></script>
-<script src="js/version.js?v=3.63.611"></script>
+<script src="js/theme.js?v=3.63.612"></script>
+<script src="lib/docx.min.js?v=3.63.612"></script>
+<script src="js/docx-export.js?v=3.63.612"></script>
+<script src="js/nav-helper.js?v=3.63.612"></script>
+<script src="js/license-helper.js?v=3.63.612"></script>
+<script src="js/update-check.js?v=3.63.612"></script>
+<script src="js/helper-handlers.js?v=3.63.612"></script>
+<script src="js/version.js?v=3.63.612"></script>
 </body>
 </html>

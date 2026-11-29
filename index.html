@@ -1,6 +1,6 @@
 <!-- ============================================================
      WaxFrame — index.html
-     Build: 20261129-003
+     Build: 20261129-004
      Author: WeirDave (R David Paine III) | License: AGPL-3.0
      GitHub: github.com/WeirDave/WaxFrame-Professional
      ============================================================ -->
@@ -25,7 +25,7 @@
        only -- no blanket http: allowance. Remote server-mode endpoints
        (enterprise Open WebUI, etc.) already work via the https:
        source and need no exception. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-7Y4L6Gvf5pUX/QazVPPy8L2NNVJXPiwOtKXXiGsW4Kg='; style-src 'self' 'sha256-bQY2E+lKIxmgh8LMogBp9rdv0Dv7ap3tp2TdMtYuYYo=' 'sha256-hdqL9dwb/eI2C+1dFzfMlqXVyj8sPJpj9zPJpvG5jzs='; font-src 'self' data: https:; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wCN8jY1TZ2u5XfwyNDZnbCsVqbuP3bCtbcUqlKTQrRY='; style-src 'self' 'sha256-bQY2E+lKIxmgh8LMogBp9rdv0Dv7ap3tp2TdMtYuYYo=' 'sha256-hdqL9dwb/eI2C+1dFzfMlqXVyj8sPJpj9zPJpvG5jzs='; font-src 'self' data: https:; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <!-- v3.63.345 — Clickjacking guard + CSP violation listener.
        Frame-busting: GitHub Pages cannot set the HTTP frame-ancestors
        directive, so this client-side check hides the page if we detect
@@ -45,26 +45,42 @@
       try { window.top.location = window.self.location; } catch (e) {}
     }
     document.addEventListener("securitypolicyviolation", function (e) {
+      // This entry is saved with the session and exported in diagnostic files,
+      // so addresses are cut down: no credentials, query string or fragment.
+      var trim = function (u, keepPath) {
+        try {
+          var p = new URL(u);
+          if (p.origin === "null") return p.protocol;
+          return keepPath ? p.origin + p.pathname : p.origin;
+        } catch (_) { return String(u || ""); }
+      };
       var msg = {
         kind: "csp-violation",
         directive: e.violatedDirective,
-        blockedURI: e.blockedURI,
-        sourceFile: e.sourceFile,
+        blockedURI: trim(e.blockedURI, false),
+        sourceFile: trim(e.sourceFile, true),
         line: e.lineNumber,
         col: e.columnNumber,
         ts: Date.now()
       };
       try { console.warn("[CSP]", msg); } catch (_) {}
       try {
-        if (window.WF_DEBUG && Array.isArray(window.WF_DEBUG.ringBuffer)) {
-          window.WF_DEBUG.ringBuffer.push(msg);
-          if (window.WF_DEBUG.ringBuffer.length > 200) window.WF_DEBUG.ringBuffer.shift();
-        }
+        var ring = window.WF_DEBUG && window.WF_DEBUG.ringBuffer;
+        if (!Array.isArray(ring)) return;
+        // One entry per distinct violation: a repeating one must not push the
+        // round captures out of the 200-entry buffer.
+        var seen = ring.some(function (r) {
+          return r && r.kind === msg.kind && r.directive === msg.directive &&
+            r.blockedURI === msg.blockedURI && r.sourceFile === msg.sourceFile && r.line === msg.line;
+        });
+        if (seen) return;
+        ring.push(msg);
+        if (ring.length > 200) ring.shift();
       } catch (_) {}
     });
   })();
   </script>
-  <meta name="waxframe-build" content="v3.63.611 Pro | Build:  20261129-003">
+  <meta name="waxframe-build" content="v3.63.612 Pro | Build:  20261129-004">
   <title>WaxFrame — Multi-AI Document Refinement in Your Browser</title>
   <meta name="description" content="Have several AIs review your résumé, proposal or report, round by round. Free 3-round trial, then $19 once. No subscription, no account, open source.">
   <meta name="keywords" content="AI document refinement, multi-AI writing tool, browser-based AI editor, self-hosted AI writing tool, no subscription AI writer">
@@ -79,7 +95,7 @@
   <meta name="twitter:description" content="Have several AIs review your résumé, proposal or report, round by round. Free 3-round trial, then $19 once. No subscription, no account, open source.">
   <meta name="twitter:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <link rel="icon" type="image/png" href="images/Waxframe_logo_v19.png">
-  <link rel="stylesheet" href="style.css?v=3.63.611">
+  <link rel="stylesheet" href="style.css?v=3.63.612">
 
   <!-- ============================================================
        Structured data (JSON-LD) — SoftwareApplication
@@ -118,7 +134,7 @@
     "applicationSubCategory": "DocumentEditor",
     "operatingSystem": "Web Browser (Chrome, Firefox, Edge, Safari)",
     "browserRequirements": "Desktop browser, 1366x600 minimum window size",
-    "softwareVersion": "3.63.611",
+    "softwareVersion": "3.63.612",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "image": "https://waxframe.com/images/WaxFrame_Social_Card_v1.png",
     "screenshot": "https://waxframe.com/images/WaxFrame_Social_Card_v1.png",
@@ -3614,7 +3630,7 @@
      above the minimum" (green) and "✗ Below minimum by N px wide" /
      "✗ Below minimum by M px tall" (red) so the user sees exactly
      which dimension is the problem. -->
-<script src="js/min-screen-viewport.js?v=3.63.611"></script>
+<script src="js/min-screen-viewport.js?v=3.63.612"></script>
 
 <!-- Mobile not supported overlay — but a funnel landing, not a wall.
      Mobile visitors landing on index.html from search results get a
@@ -3706,37 +3722,37 @@
      (and the only Add-Bookmark JS API was killed by browsers years
      ago for security reasons). Falls back to clipboard copy + a
      short instruction toast if navigator.share isn't available. -->
-<script src="js/mobile-share.js?v=3.63.611"></script>
+<script src="js/mobile-share.js?v=3.63.612"></script>
 
 <!-- Self-hosted file ingestion libraries (v3.25.0) — boot-loaded so air-gap deployments work end-to-end with no CDN dependency. ~3.4MB total. -->
 <!-- v3.63.393 — Hybrid pdf.js loader. Runtime-detects http(s):// vs file:// and dispatches
      to either the ESM 4.10.38 build (hosted, library-level CVE-2024-4367 fix) or the UMD
      3.11.174 build (portable file://, runtime mitigation via isEvalSupported:false). See
      js/pdf-loader-bootstrap.js for the full reasoning. -->
-<script src="js/pdf-loader-bootstrap.js?v=3.63.611"></script>
-<script src="lib/mammoth.browser.min.js?v=3.63.611"></script>
-<script src="lib/jszip.min.js?v=3.63.611"></script>
-<script src="lib/xlsx.full.min.js?v=3.63.611"></script>
-<script src="lib/docx.min.js?v=3.63.611"></script>
-<script src="js/version.js?v=3.63.611"></script>
-<script src="js/update-check.js?v=3.63.611"></script>
-<script src="js/storage.js?v=3.63.611"></script>
-<script src="js/theme.js?v=3.63.611"></script>
-<script src="js/audio.js?v=3.63.611"></script>
-<script src="js/scenes.js?v=3.63.611"></script>
-<script src="js/wf-debug.js?v=3.63.611"></script>
-<script src="js/provider-models.js?v=3.63.611"></script>
-<script src="js/provider-catalog.js?v=3.63.611"></script>
-<script src="js/api.js?v=3.63.611"></script>
-<script src="js/templates.js?v=3.63.611"></script>
-<script src="js/api-links.js?v=3.63.611"></script>
-<script src="js/prompts.js?v=3.63.611"></script>
-<script src="js/pricing-renderer.js?v=3.63.611"></script>
-<script src="js/session-spend.js?v=3.63.611"></script>
-<script src="js/app.js?v=3.63.611"></script>
-<script src="js/sample-run.js?v=3.63.611"></script>
-<script src="js/helper-handlers.js?v=3.63.611"></script>
-<script src="js/app-bootstrap.js?v=3.63.611"></script>
+<script src="js/pdf-loader-bootstrap.js?v=3.63.612"></script>
+<script src="lib/mammoth.browser.min.js?v=3.63.612"></script>
+<script src="lib/jszip.min.js?v=3.63.612"></script>
+<script src="lib/xlsx.full.min.js?v=3.63.612"></script>
+<script src="lib/docx.min.js?v=3.63.612"></script>
+<script src="js/version.js?v=3.63.612"></script>
+<script src="js/update-check.js?v=3.63.612"></script>
+<script src="js/storage.js?v=3.63.612"></script>
+<script src="js/theme.js?v=3.63.612"></script>
+<script src="js/audio.js?v=3.63.612"></script>
+<script src="js/scenes.js?v=3.63.612"></script>
+<script src="js/wf-debug.js?v=3.63.612"></script>
+<script src="js/provider-models.js?v=3.63.612"></script>
+<script src="js/provider-catalog.js?v=3.63.612"></script>
+<script src="js/api.js?v=3.63.612"></script>
+<script src="js/templates.js?v=3.63.612"></script>
+<script src="js/api-links.js?v=3.63.612"></script>
+<script src="js/prompts.js?v=3.63.612"></script>
+<script src="js/pricing-renderer.js?v=3.63.612"></script>
+<script src="js/session-spend.js?v=3.63.612"></script>
+<script src="js/app.js?v=3.63.612"></script>
+<script src="js/sample-run.js?v=3.63.612"></script>
+<script src="js/helper-handlers.js?v=3.63.612"></script>
+<script src="js/app-bootstrap.js?v=3.63.612"></script>
 
 <!-- WaxFrame Finish Animation -->
 <div id="hiveFinishOverlay" class="hive-finish-overlay" aria-hidden="true">
