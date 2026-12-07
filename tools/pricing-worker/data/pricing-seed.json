@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-12T14:40:00Z",
+  "lastUpdated": "2026-12-07T12:00:00Z",
   "schemaVersion": 3,
   "tokensPerRound": {
     "input": 5000,
@@ -20,7 +20,7 @@
       "recommendationNote": "Free while AI Studio billing is disabled. 1M-token context window, 1500 requests/day quota, synthesizes Builder output reliably. Catch: enable billing on AI Studio and routing can quietly flip to paid tier on the same model name.",
       "models": [
         {
-          "id": "gemini-4-argon",
+          "id": "gemini-4-carbon",
           "inputPerM": null,
           "outputPerM": null,
           "contextWindow": null,
@@ -40,7 +40,7 @@
           "estPerRound": 0,
           "estNote": "free while AI Studio billing is disabled",
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-10-11T18:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -52,7 +52,7 @@
           "estPerRound": 0,
           "estNote": "free while AI Studio billing is disabled",
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-10-11T18:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -76,7 +76,7 @@
           "estPerRound": 0,
           "estNote": null,
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -95,15 +95,15 @@
       "recommendationNote": null,
       "models": [
         {
-          "id": "gemini-4-argon",
-          "inputPerM": 2,
-          "outputPerM": 10,
+          "id": "gemini-4-carbon",
+          "inputPerM": 4,
+          "outputPerM": 20,
           "contextWindow": "1M",
-          "maxOutput": null,
-          "estPerRound": 0.03,
-          "estNote": "Standard tier. $2.00/$10.00 per M through Nov 30, 2026; becomes $4.00/$20.00 per M from Dec 1, 2026. Batch and Flex are half the Standard rate. Not offered on the free tier",
+          "maxOutput": "64K",
+          "estPerRound": 0.06,
+          "estNote": "Standard tier. Batch and Flex are half the Standard rate. Not offered on the free tier",
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-10-18T19:00:00Z",
+          "verifiedAt": "2026-12-07T12:00:00Z",
           "status": "verified"
         },
         {
@@ -115,7 +115,7 @@
           "estPerRound": 0.011,
           "estNote": "Standard tier. $0.75/$3.75 per M through Dec 31, 2026; becomes $1.50/$7.50 per M from Jan 1, 2027. Batch and Flex are half the Standard rate",
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-10-11T18:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -127,7 +127,7 @@
           "estPerRound": 0.011,
           "estNote": "Standard tier. $0.75/$3.75 per M through Dec 31, 2026; becomes $1.50/$7.50 per M from Jan 1, 2027. Batch and Flex are half the Standard rate",
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-10-11T18:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -139,7 +139,7 @@
           "estPerRound": 0.034,
           "estNote": "long-context pricing: $4.00/$18.00 per M once a request's prompt passes 200K tokens",
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -151,7 +151,7 @@
           "estPerRound": 0.004,
           "estNote": "text, image and video input; audio input is $0.50 per M",
           "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -178,7 +178,7 @@
           "estPerRound": 0.022,
           "estNote": "long-context pricing: $4.00/$12.00 per M once a request's prompt passes 200K tokens",
           "sourceUrl": "https://docs.x.ai/developers/pricing",
-          "verifiedAt": "2026-10-04T18:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -190,7 +190,7 @@
           "estPerRound": 0.022,
           "estNote": null,
           "sourceUrl": "https://console.x.ai",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -202,7 +202,7 @@
           "estPerRound": 0.011,
           "estNote": null,
           "sourceUrl": "https://docs.x.ai/developers/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -214,7 +214,7 @@
           "estPerRound": 0.011,
           "estNote": "long-context pricing: $2.50/$5.00 per M once a request's prompt passes 200K tokens",
           "sourceUrl": "https://console.x.ai",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -241,7 +241,7 @@
           "estPerRound": 0.002,
           "estNote": "Off-peak rate; peak hours (limited weekday windows) are 2×",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -253,7 +253,7 @@
           "estPerRound": 0.007,
           "estNote": "Off-peak rate; peak hours (limited weekday windows) are 2×",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
-          "verifiedAt": "2026-09-20T12:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -280,7 +280,7 @@
           "estPerRound": 0.005,
           "estNote": null,
           "sourceUrl": "https://docs.together.ai/docs/serverless/models",
-          "verifiedAt": "2026-10-25T12:00:00.000Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -307,7 +307,7 @@
           "estPerRound": 0.008,
           "estNote": null,
           "sourceUrl": "https://docs.mistral.ai/inference/pricing",
-          "verifiedAt": "2026-11-12T14:40:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -319,7 +319,7 @@
           "estPerRound": 0.008,
           "estNote": "Cached input $0.07 per M. Three reasoning modes (low, medium, high; high is the default)",
           "sourceUrl": "https://docs.mistral.ai/inference/pricing",
-          "verifiedAt": "2026-10-29T12:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -331,7 +331,7 @@
           "estPerRound": 0.002,
           "estNote": null,
           "sourceUrl": "https://mistral.ai/pricing/api/",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -343,7 +343,7 @@
           "estPerRound": 0.001,
           "estNote": null,
           "sourceUrl": "https://mistral.ai/pricing/api/",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -370,19 +370,19 @@
           "estPerRound": 0.085,
           "estNote": null,
           "sourceUrl": "https://platform.openai.com/settings/organization/billing/overview",
-          "verifiedAt": "2026-08-01T19:25:30Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
           "id": "gpt-5.6-sol",
-          "inputPerM": 4,
-          "outputPerM": 20,
+          "inputPerM": 5,
+          "outputPerM": 30,
           "contextWindow": "1.05M",
           "maxOutput": "128K",
-          "estPerRound": 0.06,
-          "estNote": "promotional pricing through at least Nov 21 2026 (was $5/$30)",
+          "estPerRound": 0.085,
+          "estNote": null,
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-07T12:00:00Z",
           "status": "verified"
         },
         {
@@ -394,7 +394,7 @@
           "estPerRound": 0.03,
           "estNote": "long-context pricing: $4.00/$15.00 per M once a request's prompt passes 272K tokens",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-10-11T20:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -406,7 +406,7 @@
           "estPerRound": 0.15,
           "estNote": "long-context pricing: $20.00/$75.00 per M once a request's prompt passes 272K tokens",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-10-11T20:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -418,7 +418,7 @@
           "estPerRound": 0.002,
           "estNote": "long-context pricing: $0.20/$0.75 per M once a request's prompt passes 272K tokens",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-10-11T20:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -430,7 +430,7 @@
           "estPerRound": 0.034,
           "estNote": null,
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -442,7 +442,7 @@
           "estPerRound": 0.003,
           "estNote": null,
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -454,7 +454,7 @@
           "estPerRound": 0.043,
           "estNote": null,
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -466,7 +466,7 @@
           "estPerRound": 0.013,
           "estNote": null,
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -478,7 +478,7 @@
           "estPerRound": 0.004,
           "estNote": null,
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-08-02T20:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -505,7 +505,7 @@
           "estPerRound": 0,
           "estNote": "Free for trial and production keys until rate limits are reached",
           "sourceUrl": "https://docs.cohere.com/v2/docs/command-a-plus",
-          "verifiedAt": "2026-09-14T18:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -517,7 +517,7 @@
           "estPerRound": 0.033,
           "estNote": null,
           "sourceUrl": "https://docs.cohere.com/v2/docs/command-r-plus",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -529,7 +529,7 @@
           "estPerRound": 0.002,
           "estNote": null,
           "sourceUrl": "https://docs.cohere.com/v2/docs/command-r",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -541,7 +541,7 @@
           "estPerRound": 0.001,
           "estNote": null,
           "sourceUrl": "https://docs.cohere.com/v2/docs/command-r7b",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -553,7 +553,7 @@
           "estPerRound": 0.033,
           "estNote": null,
           "sourceUrl": "https://docs.cohere.com/v2/docs/command-a",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -580,7 +580,7 @@
           "estPerRound": 0.03,
           "estNote": null,
           "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "verifiedAt": "2026-10-11T19:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -592,7 +592,7 @@
           "estPerRound": 0.06,
           "estNote": null,
           "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "verifiedAt": "2026-10-11T19:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -604,7 +604,7 @@
           "estPerRound": 0.15,
           "estNote": null,
           "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "verifiedAt": "2026-10-11T19:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -616,7 +616,7 @@
           "estPerRound": 0.002,
           "estNote": "$0.10/$0.50 per M for prompts up to 100K tokens; $0.50/$2.50 per M above that",
           "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "verifiedAt": "2026-10-11T19:00:00Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -628,7 +628,7 @@
           "estPerRound": 0.045,
           "estNote": null,
           "sourceUrl": "https://platform.claude.com/settings/billing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -640,7 +640,7 @@
           "estPerRound": 0.075,
           "estNote": null,
           "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -652,7 +652,7 @@
           "estPerRound": 0.015,
           "estNote": null,
           "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]
@@ -679,7 +679,7 @@
           "estPerRound": 0.007,
           "estNote": null,
           "sourceUrl": "https://docs.perplexity.ai/getting-started/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -691,7 +691,7 @@
           "estPerRound": 0.045,
           "estNote": null,
           "sourceUrl": "https://console.perplexity.ai",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -703,7 +703,7 @@
           "estPerRound": 0.026,
           "estNote": null,
           "sourceUrl": "https://docs.perplexity.ai/getting-started/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         },
         {
@@ -715,7 +715,7 @@
           "estPerRound": 0.026,
           "estNote": "base token rate only -- excludes per-search and citation/reasoning-token surcharges",
           "sourceUrl": "https://docs.perplexity.ai/getting-started/pricing",
-          "verifiedAt": "2026-09-27T12:01:47.989Z",
+          "verifiedAt": "2026-12-06T12:00:52.629Z",
           "status": "verified"
         }
       ]

@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — nav-helper.js
-// Build: 20261129-007
+// Build: 20261207-001
 //  Shared hamburger-menu open/close functions for helper pages
 //  (~13 pages today — see the script-tag list in any helper page's
 //  <head>). Mirrors the work-screen openNavMenu / closeNavMenu in

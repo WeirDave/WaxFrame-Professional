@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — sample-run.js
-// Build: 20261129-007
+// Build: 20261207-001
 //  Controls for the read-only "See a sample run" walkthrough on
 //  the welcome screen. The recorded text, redline included, lives
 //  in index.html (#sampleRunModal); this file only opens it,

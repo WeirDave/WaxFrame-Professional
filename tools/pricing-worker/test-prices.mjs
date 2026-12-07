@@ -316,6 +316,22 @@ assert(!parseGemini(PAGES.gemini, 'gemini-3.1-pro-preview', 'free', NOW).ok, 'a 
   assert(!parseGemini(M, 'gemini-3.5-flash', 'paid', T).ok, 'Markdoc page: an id not on the page is not listed');
   assert(PRICE_SOURCES['gemini-paid'].url === PRICE_SOURCES['gemini-free'].url && /pricing\.md$/.test(PRICE_SOURCES['gemini-paid'].url), 'Gemini rows read the Markdown form of the page');
 }
+{
+  // 2026-12: a deprecated model's section has no "Try it in Google AI Studio" button, and the
+  // price is still published.
+  const section = (id, extra, inp, out) => `## ${id}  {% id="${id}" %}\n\n*[\`${id}\`](/docs/models/${id})*\n\n{% hr /%}\n\n${extra}\n\n` +
+    `{% tabs %}\n  {% tab title="Standard" %}\n  {% table %}\n  * Feature\n  * Free Tier\n  * Paid Tier, per 1M tokens in USD\n\n  ---\n\n  * Input price\n  * Not available\n  * ${inp}\n\n` +
+    `  ---\n\n  * Output price (including thinking tokens)\n  * Not available\n  * ${out}\n  {% /table %}\n  {% /tab %}\n{% /tabs %}\n\n`;
+  const page = '# Pricing\n\n' + 'Intro text. '.repeat(60) + '\n\n' +
+    section('gemini-old', 'Gemini Old (`gemini-old`) is\n[deprecated](/docs/deprecations). API requests will route to [`gemini-new`](/docs/models/gemini-new).', '$4.00', '$20.00') +
+    section('gemini-new', 'The current model.', '$7.00', '$30.00');
+  const old = parseGemini(page, 'gemini-old', 'paid', NOW);
+  assertEqual(px(old), [4, 20], 'a deprecated section with no button reads its own price');
+  assert(/deprecated/.test(old.note || ''), 'and the note says the page lists it as deprecated');
+  const cur = parseGemini(page, 'gemini-new', 'paid', NOW);
+  assertEqual(px(cur), [7, 30], 'a mention of an id in a sibling\'s notice does not pick the sibling\'s section');
+  assert(!cur.note, 'a model that is not deprecated carries no note');
+}
 assert(!parseGemini('<p>' + 'x'.repeat(700) + '</p>', 'gemini-3.8-flash', 'paid', NOW).ok, 'a page without the section is not listed');
 {
   // If the Standard panel lost its Output price cell, the parser must not go on to read the Batch panel

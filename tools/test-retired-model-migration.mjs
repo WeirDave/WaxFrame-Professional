@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261129-007
+// Build: 20261207-001
 // test-retired-model-migration.mjs — a saved model the provider has withdrawn
 // is replaced on load, everywhere it can be saved.
 //
@@ -89,6 +89,17 @@ console.log('  a custom AI added with Together\'s endpoint, and a variant carryi
   check(r.configs['my-together'].model === NEW, 'the custom AI config is replaced');
   check(r.ais[2].model === NEW, 'the variant\'s own model is replaced');
   check(r.swaps.length === 2, 'each is reported once', JSON.stringify(r.swaps));
+}
+
+console.log('  Gemini, whose address names the model');
+{
+  const url = (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+  const r = run({
+    configs: { gemini: { endpoint: url('gemini-4-argon'), model: 'gemini-4-argon' } },
+    ais: [{ id: 'gemini', name: 'Gemini', provider: 'gemini' }],
+  });
+  check(r.configs.gemini.model === 'gemini-4-carbon', 'gemini-4-argon becomes gemini-4-carbon', r.configs.gemini.model);
+  check(r.configs.gemini.endpoint === url('gemini-4-carbon'), 'and the saved address names the new model too', r.configs.gemini.endpoint);
 }
 
 console.log('  things that must not move');

@@ -36,7 +36,7 @@
 #   - No running-process coordination. A file:// page isn't a process to
 #     wait on or restart -- "relaunch" just means reopening index.html.
 #
-# Build: 20261129-007
+# Build: 20261207-001
 
 [CmdletBinding()]
 param(

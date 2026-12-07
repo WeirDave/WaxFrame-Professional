@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — provider-catalog.js
-// Build: 20261129-007
+// Build: 20261207-001
 // ============================================================
 // One data record per AI provider, plus the small set of dispatchers that
 // turn that record into a working API_CONFIGS entry, model-list filter, and
@@ -714,15 +714,17 @@
       // as Interactions-API-only agents and generateContent returns HTTP 400.
       // Keep this provider-specific: Perplexity's sonar-deep-research really
       // does use its normal chat-completions endpoint.
-      filterExtras: [/^deep-research(?:-|$)/i],
+      // Genie is a world-model video generator on the same Interactions API.
+      filterExtras: [/^deep-research(?:-|$)/i, /^genie(?:-|$)/i],
       // v3.63.575 — default moved gemini-3.5-flash -> gemini-3.8-flash. Google's
       // pricing page no longer lists 3.5 Flash and its deprecations page routes
       // requests for it to gemini-3.6-flash; 3.8 Flash is the current flagship
       // Flash (1M context, 64K output, image input). 3.6 Flash stays listed.
-      // v3.63.590 — gemini-4-argon added to the picker (Google's flagship reasoning
-      // model, paid tier only). The DEFAULT stays gemini-3.8-flash on purpose:
-      // defaults here are chosen by a Builder smoke test, and none has been run on it.
-      fallback: ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-3.6-flash', 'gemini-3.1-pro-preview', 'gemini-3.1-flash-lite']
+      // v3.63.616 — gemini-4-carbon replaces gemini-4-argon, which Google deprecated
+      // (requests route to Carbon from 2026-12-15; same price). Paid tier only. The
+      // DEFAULT stays gemini-3.8-flash on purpose: defaults here are chosen by a
+      // Builder smoke test, and none has been run on Carbon.
+      fallback: ['gemini-3.8-flash', 'gemini-4-carbon', 'gemini-3.6-flash', 'gemini-3.1-pro-preview', 'gemini-3.1-flash-lite']
     },
     {
       id: 'grok', label: 'xAI (Grok)',

@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — storage.js
-// Build: 20261129-007
+// Build: 20261207-001
 //
 //  COMPLETE storage layer. All WaxFrame state persistence lives
 //  here as of v3.48.0:
@@ -1174,8 +1174,12 @@ function _normalizeImportedConfig(cfg) {
 // catalog default. Together removed meta-llama/Llama-3.3-70B-Instruct-Turbo
 // from serverless on 2026-10-22; a request to it answers HTTP 400, so a
 // saved hive kept sending it.
+// Google deprecated gemini-4-argon: from 2026-12-15 it routes requests for it
+// to gemini-4-carbon. Google's endpoint names the model in its path, so the
+// saved address moves with the model.
 const RETIRED_MODEL_REPLACEMENTS = [
-  { host: 'api.together.xyz', from: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', to: 'meta-models/Muse-Glimmer-30B' }
+  { host: 'api.together.xyz', from: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', to: 'meta-models/Muse-Glimmer-30B' },
+  { host: 'generativelanguage.googleapis.com', from: 'gemini-4-argon', to: 'gemini-4-carbon' }
 ];
 
 function _retiredReplacementFor(endpoint, model) {
@@ -1205,6 +1209,7 @@ function migrateRetiredModels() {
     const r = cfg && _retiredReplacementFor(cfg.endpoint, cfg.model);
     if (!r) return;
     cfg.model = r.to;
+    cfg.endpoint = cfg.endpoint.replace('/models/' + r.from + ':', '/models/' + r.to + ':');
     if (visibleProviders.has(id)) {
       const row = aiList.find(a => a.provider === id && !a.parentId);
       swaps.push({ name: (row && row.name) || cfg.label || id, from: r.from, to: r.to });

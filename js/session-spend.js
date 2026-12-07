@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — session-spend.js
-// Build: 20261129-007
+// Build: 20261207-001
 //  Session spend meter (v3.63.562). Every provider response that
 //  reports token usage is priced against the embedded pricing
 //  snapshot (window.WFPricing, from pricing-renderer.js) and added

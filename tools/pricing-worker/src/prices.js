@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — pricing Worker: price parsers
-//  Build: 20261129-007
+//  Build: 20261207-001
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -364,9 +364,20 @@ function markdocToText(md) {
     .trim();
 }
 
-export function parseGemini(html, modelId, tier, now) {
-  const t = /\{%\s*(?:button|table|tab)\b/.test(String(html || '')) ? markdocToText(html) : htmlToText(html);
-  if (t.length < MIN_PAGE_TEXT) return shapeChanged('the Gemini pricing page');
+// The Markdoc page has a "## " section per model, and under each heading an italic line of links
+// naming the ids it prices: *[`id`](...)*. That line is what picks the section. The "Try it"
+// button is not: Google removes it once a model is deprecated, while the price stays published
+// (gemini-4-argon, 2026-12).
+function markdocSection(md, modelId) {
+  for (const section of String(md).split(/^(?=## )/m)) {
+    const ids = section.match(/^\s*\*\[`[\s\S]*?\)\*/m);
+    if (ids && ids[0].includes('[`' + modelId + '`]')) return section;
+  }
+  return null;
+}
+
+// The text after the heading of the HTML page's section for this id, or null.
+function htmlSection(t, modelId) {
   // A section can be headed by more than one id ("gemini-3.1-pro-preview and
   // gemini-3.1-pro-preview-customtools Try it in ..."). The id must be a whole
   // token in that list: followed by a separator or the "Try it" text, never by
@@ -374,8 +385,18 @@ export function parseGemini(html, modelId, tier, now) {
   const idTok = '[a-z0-9][a-z0-9.\\-]*';
   const sep = '\\s*(?:,|and)\\s*';
   const head = new RegExp('(?:^|\\s)(?:' + idTok + sep + ')*' + escapeRe(modelId) + '(?:' + sep + idTok + ')*\\s+Try it in Google AI Studio', 'i').exec(t);
-  if (!head) return notListed(modelId, 'Google\'s Gemini pricing page');
-  let block = t.slice(head.index + head[0].length, head.index + head[0].length + 5000);
+  return head ? t.slice(head.index + head[0].length) : null;
+}
+
+export function parseGemini(html, modelId, tier, now) {
+  const markdoc = /\{%\s*(?:button|table|tab)\b/.test(String(html || ''));
+  const t = markdoc ? markdocToText(html) : htmlToText(html);
+  if (t.length < MIN_PAGE_TEXT) return shapeChanged('the Gemini pricing page');
+  const md = markdoc ? markdocSection(html, modelId) : null;
+  const section = markdoc ? (md && markdocToText(md)) : htmlSection(t, modelId);
+  if (!section) return notListed(modelId, 'Google\'s Gemini pricing page');
+  const deprecated = new RegExp('\\(\\s*' + escapeRe(modelId) + '\\s*\\)\\s+is\\s+deprecated').test(section);
+  let block = section.slice(0, 5000);
   const batch = block.search(/\bBatch Free Tier\b|\bBatch\b/);
   if (batch >= 0) block = block.slice(0, batch);
   const iIn = block.indexOf('Input price');
@@ -399,8 +420,10 @@ export function parseGemini(html, modelId, tier, now) {
   const pi = geminiCell(a.paid, now), po = geminiCell(b.paid, now);
   if (!pi || !po) return shapeChanged(`the ${modelId} paid-tier prices`);
   const later = pi.later || po.later;
-  const note = later ? `price changes on ${(pi.later || po.later).date} to $${pi.later ? pi.later.value : pi.value}/$${po.later ? po.later.value : po.value} per M` : undefined;
-  return good(pi.value, po.value, { pageLabel: modelId, note });
+  const notes = [];
+  if (later) notes.push(`price changes on ${later.date} to $${pi.later ? pi.later.value : pi.value}/$${po.later ? po.later.value : po.value} per M`);
+  if (deprecated) notes.push('listed as deprecated on the page');
+  return good(pi.value, po.value, { pageLabel: modelId, note: notes.join('; ') || undefined });
 }
 
 // ── Together AI ──────────────────────────────────────────────────────

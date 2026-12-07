@@ -1,5 +1,47 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.616 — Gemini 4 Carbon replaces Argon, and two model prices are updated
+
+**Released:** 2026-12-07
+**Build:** 20261207-001
+
+### What changed
+
+**Gemini**
+
+- **Gemini 4 Carbon replaces Gemini 4 Argon** in the Gemini model list. Google has deprecated Argon
+  and sends requests for it to Carbon from 2026-12-15, at the same price. Carbon is on the paid tier
+  only. The default stays `gemini-3.8-flash`.
+- **Saved choices move automatically.** A hive saved with `gemini-4-argon` switches to
+  `gemini-4-carbon` when the app loads, and a notice says so.
+- **Genie 4 is left out of the Gemini model list.** It generates interactive video worlds and cannot
+  run a round.
+
+**AI API Pricing page and session spend meter**
+
+- **GPT-5.6 Sol:** $5.00 input and $30.00 output per million tokens (was $4.00 and $20.00, a
+  promotional rate).
+- **Gemini 4 Carbon:** $4.00 input and $20.00 output per million tokens. The Argon row it replaces
+  still showed $2.00 and $10.00, the rate that ended on 2026-11-30.
+
+**Pricing service**
+
+- A Gemini model's price is read even after Google marks the model deprecated and removes its
+  "Try it in Google AI Studio" button.
+- The weekly model-list check no longer reports Genie models as new.
+
+### Known limits
+
+- No request has been sent to `gemini-4-carbon` from WaxFrame. Google states that moving from Argon
+  needs no request changes.
+
+### Verification
+
+- `node tools/release-check.mjs` (all stages).
+- `tools/pricing-worker/check-price-parsers-live.mjs`: all 45 prices match the providers' pages.
+- New checks in `tools/pricing-worker/test-prices.mjs` (a deprecated model's section) and
+  `tools/test-retired-model-migration.mjs` (the saved Gemini address).
+
 ## v3.63.615 — More key formats and the model dump are cleaned on the Help page
 
 **Released:** 2026-11-29

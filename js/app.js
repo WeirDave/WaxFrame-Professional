@@ -54,7 +54,7 @@ if (typeof window !== 'undefined') {
 
 // ============================================================
 //  WaxFrame — app.js
-// Build: 20261129-007
+// Build: 20261207-001
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -1356,7 +1356,7 @@ let _lineNumDebounce = null;
 
 // ── VERSION ──
 // APP_VERSION lives in version.js — loaded before app.js on every page.
-const BUILD = '20261129-007';         // build stamp — update each session
+const BUILD = '20261207-001';         // build stamp — update each session
 
 // v3.63.61 / v3.63.320 — Central round-completion hook. Originally added
 // (v3.63.61) as forensic instrumentation for a round-counter bug where
@@ -2394,10 +2394,10 @@ function announceRetiredModelSwaps() {
   window._retiredModelSwaps = null;
   if (!Array.isArray(swaps) || !swaps.length) return;
   swaps.forEach(s => {
-    if (typeof consoleLog === 'function') consoleLog(`🔀 ${s.name}: the saved model ${s.from} was withdrawn by the provider — switched to ${s.to}.`, 'info');
+    if (typeof consoleLog === 'function') consoleLog(`🔀 ${s.name}: the provider is retiring the saved model ${s.from} — switched to ${s.to}.`, 'info');
   });
   const first = swaps[0];
-  toast(`🔀 ${first.name}: ${first.from} is no longer offered — switched to ${first.to}.${swaps.length > 1 ? ` (+${swaps.length - 1} more)` : ''}`, 8000);
+  toast(`🔀 ${first.name}: ${first.from} is being retired — switched to ${first.to}.${swaps.length > 1 ? ` (+${swaps.length - 1} more)` : ''}`, 8000);
 }
 
 // ── AUDIO ──
@@ -14022,8 +14022,8 @@ async function extractPDF(file, options = {}) {
     // of extractPDF doesn't care which one is live.
     const isFile = (location.protocol === 'file:');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = isFile
-      ? './lib/pdf.worker.min.js?v=3.63.615'    // 3.x UMD classic-script worker
-      : './lib/pdf.worker.min.mjs?v=3.63.615';  // 6.x ESM module worker
+      ? './lib/pdf.worker.min.js?v=3.63.616'    // 3.x UMD classic-script worker
+      : './lib/pdf.worker.min.mjs?v=3.63.616';  // 6.x ESM module worker
     window._pdfjsWorkerSet = true;
   }
 
