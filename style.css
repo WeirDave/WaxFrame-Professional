@@ -1,6 +1,6 @@
 /* =============================================================
    WaxFrame — style.css
-   Build: 20261207-001
+   Build: 20261207-002
    Author: WeirDave (R David Paine III) | License: AGPL-3.0
    ============================================================= */
 
@@ -820,6 +820,15 @@ body.helper-body .page-main {
   text-align: center;
   margin: 0;
 }
+/* Directory badge. line-height 0 keeps the link box the height of the image. */
+.welcome-featured {
+  margin: 0;
+  line-height: 0;
+}
+.welcome-featured img { max-width: 100%; height: auto; filter: brightness(1.8); }
+/* The artwork is drawn for light backgrounds, so it is brightened in dark mode. */
+[data-theme="light"] .welcome-featured img { filter: none; }
+@media (prefers-color-scheme: light) { [data-theme="auto"] .welcome-featured img { filter: none; } }
 
 /* Start button with the sample-run link under it. The link is plain text so
    it does not compete with the button. */

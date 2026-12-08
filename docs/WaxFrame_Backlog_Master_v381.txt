@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v380
+WaxFrame Backlog Master v381
 2026-12-07
 
 ABOUT THIS DOCUMENT
@@ -25,6 +25,11 @@ ships.
 
 
 
+
+v381 — DIRECTORY BADGE ON THE OPENING SCREEN (v3.63.617).
+
+Shipped: the There's An AI For That badge, with a local copy of the image. No open item added or
+closed.
 
 v380 — GEMINI 4 CARBON REPLACES ARGON (v3.63.616).
 

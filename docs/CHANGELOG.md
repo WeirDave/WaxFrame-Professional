@@ -1,5 +1,32 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.617 — A "Featured on There's An AI For That" badge on the opening screen
+
+**Released:** 2026-12-07
+**Build:** 20261207-002
+
+### What changed
+
+**Opening screen**
+
+- **A "Featured on There's An AI For That" badge** appears below the "New here?" line, above the
+  "Light", "Auto" and "Dark" buttons. It links to WaxFrame's listing on theresanaiforthat.com and
+  opens in a new tab. It is brightened in dark mode.
+- **The badge image is served with WaxFrame itself**, so opening the screen requests nothing from
+  theresanaiforthat.com. The site is contacted only when the badge is clicked.
+
+### Verification
+
+The badge was viewed on the opening screen in the light and dark themes.
+
+### Files touched
+
+`index.html`, `style.css`, `images/featured-on-taaft.svg`, and the version stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.616 — Gemini 4 Carbon replaces Argon, and two model prices are updated
 
 **Released:** 2026-12-07
