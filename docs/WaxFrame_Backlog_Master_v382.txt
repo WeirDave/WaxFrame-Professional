@@ -1,5 +1,5 @@
-WaxFrame Backlog Master v381
-2026-12-07
+WaxFrame Backlog Master v382
+2026-12-09
 
 ABOUT THIS DOCUMENT
 ────────────────────────────────────────────────────────────
@@ -25,6 +25,11 @@ ships.
 
 
 
+
+v382 — FACEBOOK PAGE LINKED (v3.63.618).
+
+Shipped: a link to the WaxFrame Facebook page on the opening screen and in the About panel, and in the
+site description data. No open item added or closed.
 
 v381 — DIRECTORY BADGE ON THE OPENING SCREEN (v3.63.617).
 

@@ -1,5 +1,40 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.618 — A link to the WaxFrame Facebook page
+
+**Released:** 2026-12-09
+**Build:** 20261209-001
+
+### What changed
+
+**Opening screen**
+
+- **A "Facebook" link** is added to the line under the welcome text, after "Privacy". It opens the
+  WaxFrame Facebook page in a new tab.
+
+**About panel**
+
+- **A "Community" card** with a "WaxFrame on Facebook" link opens the same page in a new tab. It sits
+  above the "Testing" card. The panel opens from the "About" button in the menu.
+
+**Search engines**
+
+- **The page is listed in the site description data** alongside the GitHub and Gumroad links, so
+  search engines can associate it with WaxFrame.
+
+### Verification
+
+The structured data on the home page was parsed after the change. The Facebook page was opened while
+signed out and shows the WaxFrame Professional page.
+
+### Files touched
+
+`index.html` and the version stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.617 — A "Featured on There's An AI For That" badge on the opening screen
 
 **Released:** 2026-12-07
