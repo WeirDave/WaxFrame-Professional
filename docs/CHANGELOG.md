@@ -1,5 +1,47 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.619 — Rebuilt Getting Started and README PDFs, template count corrected in the manual
+
+**Released:** 2026-12-12
+**Build:** 20261212-001
+
+### What changed
+
+**Downloadable PDFs**
+
+- **`WaxFrame-Getting-Started.pdf` (5 pages) and `WaxFrame-README.pdf` (7 pages) are rebuilt** from
+  the current product. The covers show the release version.
+- **Corrected contents:** 27 built-in templates in 6 categories; setup is four screens (Set up your
+  hive, Your Project, Reference Material, Starting Document) with the Builder chosen on the first;
+  3 free rounds, then a one-time $19 license; minimum window 1366 × 600 px; the provider list now
+  includes DeepSeek, Cohere, Together AI, Jamba and SubQ plus local servers; the privacy section
+  names the Claude relay and the Gumroad license check.
+- **Sources and build:** the pages are authored in `docs/pdf-source/`, and `node tools/build-pdfs.mjs`
+  regenerates both PDFs from them in headless Edge or Chrome. The cover version is read from
+  `js/version.js`.
+
+**User manual**
+
+- **The template gallery description now says 27 templates** (it said 19), and the Reviews &
+  Recommendations row lists the Amazon, Walmart, Target, Newegg and Best Buy product review
+  templates.
+
+### Verification
+
+Every page of both PDFs was rendered and checked for layout and page breaks. The facts in the PDFs
+were checked against `js/templates.js`, `js/app.js`, the README, the Start Here page and the privacy
+policy. `node tools/release-check.mjs` passes.
+
+### Files touched
+
+`WaxFrame-Getting-Started.pdf`, `WaxFrame-README.pdf`, `docs/pdf-source/` (new),
+`tools/build-pdfs.mjs` (new), `waxframe-user-manual.html`, the backlog file (v382 to v383) and the
+version stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.618 — A link to the WaxFrame Facebook page
 
 **Released:** 2026-12-09

@@ -170,7 +170,12 @@ if (!buildStamp) {
 // AND the comment-header `Build:` line (lines 3-4 of every HTML — was the
 // silent drift surface that bit v3.63.275; comments don't fail tests so they
 // rotted while the meta tag stayed current).
-const htmlFiles = walk(ROOT, p => p.endsWith('.html') && !p.includes('node_modules') && !p.includes('.git'));
+// docs/pdf-source/ holds the print sources for the two downloadable PDFs
+// (tools/build-pdfs.mjs). They are never served as site pages and run no script,
+// so the page rules below (CSP meta, clickjacking guard, inline-handler budget,
+// stamps) do not apply to them. The control-character scan above still covers them.
+const htmlFiles = walk(ROOT, p => p.endsWith('.html') && !p.includes('node_modules') && !p.includes('.git')
+  && !rel(p).startsWith('docs/pdf-source/'));
 for (const file of htmlFiles) {
   const content = read(file);
   // Cache-bust check: every ?v=X.Y.Z should match APP_VERSION

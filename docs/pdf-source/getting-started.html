@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WaxFrame — Getting Started</title>
+<link rel="stylesheet" href="pdf.css">
+</head><body>
+
+<div class="cover"><div class="cover-inner">
+  <img class="logo" src="{{ROOT}}images/Waxframe_logo_v19.png" alt="">
+  <p class="brand">WaxFrame</p>
+  <p class="tag">MANY MINDS, ONE REFINED RESULT.</p>
+  <h1>Getting Started</h1>
+  <p class="sub">First-run guide for new users</p>
+</div>
+<div class="foot">WaxFrame Professional &nbsp;·&nbsp; <b>{{VERSION}}</b> &nbsp;·&nbsp; waxframe.com</div></div>
+
+<section class="page">
+<h1>What is WaxFrame?</h1>
+<div class="lead">
+  <img src="{{ROOT}}images/WaxFrame_Worker_Bee_v2.png" alt="">
+  <div>
+    <p><b>WaxFrame puts a team of AI reviewers on your document at the same time.</b> ChatGPT, Claude, Gemini, Grok, Mistral, Perplexity, DeepSeek and others — whichever AIs you have API keys for, plus local models — read your document in parallel and return specific suggestions. A designated <b>Builder</b> AI merges the strongest suggestions into the next version.</p>
+    <p>Where a single AI gives you one perspective, a hive surfaces disagreements, catches blind spots, and converges on a stronger result. You stay in charge of the final wording.</p>
+  </div>
+</div>
+<div class="callout"><p class="k">Overview</p>
+<p>WaxFrame runs in your browser. <b>No account, no install, no WaxFrame server holding your documents.</b> Your API keys, projects and documents are stored in your browser. Requests go straight from your browser to each AI provider; the one exception is Claude, which passes through a small WaxFrame-operated relay that does not log or store keys or prompts. The whole app is static files — it can also run from a folder on a work machine or an air-gapped network.</p></div>
+
+<h2>How a round works</h2>
+<ol class="steps">
+<li><b>You write or upload a starting document</b>— or start from scratch, or pick one of the 27 built-in templates.</li>
+<li><b>The hive reviews it in parallel</b>— each reviewer returns a numbered list of specific suggestions.</li>
+<li><b>The Builder synthesizes</b>— it reads every reviewer's feedback, flags real disagreements as conflict cards for you to resolve, and writes the next version of the document.</li>
+<li><b>You read the result, resolve any conflicts, and run another round</b>— repeat until the reviewers stop asking for material changes.</li>
+</ol>
+
+<h2>Free trial and license</h2>
+<p>Every installation includes <b>3 free rounds</b>. After that, a one-time <b>$19 license</b> from Gumroad unlocks unlimited rounds — no subscription. The license key is on your Gumroad receipt; paste it into <b>Enter License Key</b> in the menu or into the License section of Settings. Your AI usage is billed separately, directly by each provider, only for what you use.</p>
+</section>
+
+<section class="page">
+<h1>Your first run in 5 steps</h1>
+<p>Plan for about 10 minutes on a fresh install, most of it signing up for one or two API keys.</p>
+<ol class="steps">
+<li><b>Open WaxFrame in a desktop browser.</b>Visit waxframe.com or open <code>index.html</code> from a downloaded copy. WaxFrame is desktop-only: the minimum window size is 1366 × 600 px, and 1600 px wide or more is recommended for the multi-panel work screen. Below the minimum it shows a notice instead of the workflow.</li>
+<li><b>Add API keys for at least 2 AIs.</b>The first setup screen is <b>Set up your hive</b>. Add a key for each AI you want to use, from that provider's console, and save. Two AIs are the minimum for a hive. The API Key Guide at waxframe.com/api-details.html has click-by-click steps per provider. Models running locally (Ollama, LM Studio, Open WebUI) can be imported with <b>Import from Model Server</b> and work without a key when the server does not require one.</li>
+<li><b>Pick your Builder.</b>Click the <b>Builder</b> button on one AI's row. The Builder rewrites the whole document every round and uses the most tokens, so choose an AI with a paid plan and room to spare — Claude, ChatGPT, Gemini and DeepSeek all handle long documents; DeepSeek is the least expensive but the slowest.</li>
+<li><b>Set up your project.</b>Setup has four screens: <b>Set up your hive</b>, <b>Your Project</b>, <b>Reference Material</b> (optional) and <b>Starting Document</b>. The fastest path: on Your Project, click <b>Use Template</b>, choose your starting point, and pick a template — the six project fields fill in for you.</li>
+<li><b>Run your first round.</b>Click <b>Launch Session</b>, then <b>Smoke the Hive</b> on the Working Console. Watch the Live Console as each reviewer responds. When the round finishes, read the conflict cards (if any) and the new version. Resolve conflicts by picking an option, writing your own, or keeping the original — then run another round.</li>
+</ol>
+
+<h2>Start free, or start cheap</h2>
+<p>A free Gemini key from Google AI Studio (leave billing off) plus a Cohere trial key give you the two AIs a hive needs at no cost. Free keys have usage limits, and <b>free tiers may use your text</b> — keep confidential documents for a paid key or a local model. Adding one paid provider (a $5 minimum credit at most providers) alongside Gemini makes a more capable hive.</p>
+</section>
+
+<section class="page">
+<h1>Tips and common questions</h1>
+<div class="callout"><p class="k">Tip — Quick Start template</p>
+<p>New to WaxFrame? Choose the gold <b>Quick Start</b> template (a chocolate-chip cookie recipe). It runs the complete flow on a low-stakes subject, so you can see how rounds, reviewers, the Builder and convergence work before you commit an important document. Typical convergence is two to four rounds.</p></div>
+<div class="callout"><p class="k">Tip — cost-conscious setup</p>
+<p>One paid provider plus free Gemini works (about $5 in credits). Adding a second paid provider (about $10) gives a hive of three or more that converges faster and settles more disagreements itself. Past three, returns diminish. Variety matters more than count: one OpenAI, one Anthropic and one Google model beat three OpenAI models.</p></div>
+<div class="callout"><p class="k">Tip — where keys and documents live</p>
+<p>Keys and documents are saved in your browser's local storage, per browser profile and per machine, and are not encrypted at rest. They go only to the providers you configure. Claude is the one exception: Anthropic does not allow direct browser calls, so Claude requests pass through a small Cloudflare Worker that forwards them without logging or storing them. Clearing site data removes everything. On a shared computer, use a separate browser profile.</p></div>
+<div class="callout"><p class="k">Tip — start from scratch when a draft is far off</p>
+<p>If your existing draft is far from your goal, the hive spends early rounds arguing over it. Starting from a template — or putting the source material in <b>Reference Material</b> and leaving the Starting Document empty — often converges in fewer rounds.</p></div>
+<div class="callout"><p class="k">Tip — one change at a time</p>
+<p>Write a directive in the Notes drawer ("tighten paragraph three") and click <b>Send to Builder</b> to run a single targeted change without calling every reviewer. Then <b>Smoke the Hive</b> when you want the reviewers to weigh in.</p></div>
+
+</section>
+
+<section class="page">
+<h1>Where to learn more</h1>
+<table class="tight"><tr><th>Page</th><th>What it covers</th></tr>
+<tr><td>Start Here<br><span class="small">waxframe.com/start-here.html</span></td><td>The short path to your first document.</td></tr>
+<tr><td>User Manual<br><span class="small">waxframe.com/waxframe-user-manual.html</span></td><td>Every screen, the full workflow, conflict resolution, exporting and convergence.</td></tr>
+<tr><td>API Key Guide<br><span class="small">waxframe.com/api-details.html</span></td><td>Step-by-step key setup for every supported provider, including the free options.</td></tr>
+<tr><td>Document Playbooks<br><span class="small">waxframe.com/document-playbooks.html</span></td><td>Proven setups for résumés, blog posts, RFP responses, business proposals and more.</td></tr>
+<tr><td>Template Catalog<br><span class="small">waxframe.com/templates.html</span></td><td>All built-in templates with descriptions.</td></tr>
+<tr><td>AI API Pricing<br><span class="small">waxframe.com/ai-api-pricing.html</span></td><td>Current per-token prices for the supported models.</td></tr>
+<tr><td>What Are AI Tokens?<br><span class="small">waxframe.com/what-are-tokens.html</span></td><td>A plain-English explanation of tokens and what a round costs.</td></tr>
+<tr><td>Local AI Server Guide<br><span class="small">waxframe.com/open-webui-setup.html</span></td><td>Running a local hive with Ollama, LM Studio or Open WebUI.</td></tr>
+<tr><td>Help &amp; Troubleshooting<br><span class="small">waxframe.com/help.html</span></td><td>Plain fixes first, then a redacted diagnostic bundle and bug-report link.</td></tr></table>
+
+<h2>Welcome to the hive</h2>
+<p>WaxFrame is open source under AGPL-3.0. Source: <a href="https://github.com/WeirDave/WaxFrame-Professional">github.com/WeirDave/WaxFrame-Professional</a>. Buy a Pro license: <a href="https://weirdave.gumroad.com/l/WaxFrame">weirdave.gumroad.com/l/WaxFrame</a>.</p>
+</section>
+
+</body></html>

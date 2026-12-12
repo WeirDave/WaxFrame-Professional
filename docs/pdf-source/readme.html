@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WaxFrame — README</title>
+<link rel="stylesheet" href="pdf.css">
+</head><body>
+
+<div class="cover"><div class="cover-inner">
+  <img class="logo" src="{{ROOT}}images/Waxframe_logo_v19.png" alt="">
+  <p class="brand">WaxFrame</p>
+  <p class="tag">MANY MINDS, ONE REFINED RESULT.</p>
+  <h1>README</h1>
+  <p class="sub">Multi-AI document refinement in your browser</p>
+</div>
+<div class="foot">WaxFrame Professional &nbsp;·&nbsp; <b>{{VERSION}}</b> &nbsp;·&nbsp; waxframe.com</div></div>
+
+<section class="page">
+<h1>What WaxFrame is</h1>
+<p>WaxFrame Professional is a browser-based, multi-AI document refinement tool. One AI acts as the <b>Builder</b>, writing and refining each round. The rest act as <b>Reviewers</b>, reading independently and returning numbered, specific suggestions. The Builder synthesizes those suggestions, surfaces disagreements as conflict cards for you to resolve, and rewrites the document. Round by round, the document converges.</p>
+<p>WaxFrame's application and storage run in your browser. There is no account system, cloud sync, telemetry backend or document database. Your API keys, prompts and documents stay on your machine, and AI requests go directly to the provider you selected — with one disclosed exception for Claude, described under Privacy.</p>
+
+<h2>Why multi-AI?</h2>
+<p>Most AI writing workflows are one-shot: ask one model, get one answer, rewrite by hand, repeat. That breaks down on anything longer or higher-stakes — inconsistent tone, invented details, weak structure, and no second opinion when the first one is wrong. WaxFrame replaces that loop with a structured editorial workflow:</p>
+<ul>
+<li><b>Multiple independent reviewers.</b> Each AI reads the document in parallel without seeing the others' output.</li>
+<li><b>One Builder.</b> A single AI merges suggestions into each new version. You choose which one, and can swap it at any time.</li>
+<li><b>Conflicts surfaced, not averaged.</b> When reviewers disagree, you see the options and decide.</li>
+<li><b>Convergence as a stopping signal.</b> You stop when the reviewers stop proposing material changes — typically 5 to 20 rounds, depending on starting quality and document complexity.</li>
+<li><b>Human oversight at every stage.</b> You read the result, resolve conflicts, add per-round Notes, and call the finish line.</li>
+</ul>
+<p>The result is closer to editorial review than to autocomplete.</p>
+
+<h2>Free trial and Pro license</h2>
+<p>WaxFrame Professional automates the whole round: it sends prompts, collects responses, builds the Builder prompt, rewrites the document, tracks conflicts and advances the workflow. You supply your own API keys, and billing for AI usage goes directly from each provider to you. Every installation includes <b>3 free rounds</b>; after that, a <b>one-time $19 license</b> from Gumroad (weirdave.gumroad.com/l/WaxFrame) unlocks unlimited rounds. There is no subscription. The license is separate from the app: reinstalling or moving to a new machine never touches it.</p>
+</section>
+
+<section class="page">
+<h1>How it works</h1>
+<h2>The four-screen setup flow</h2>
+<table><tr><th>Screen</th><th>What it collects</th></tr>
+<tr><td>1. Set up your hive</td><td>Which AIs take part. Each AI with a saved key becomes a reviewer; AIs without a key stay visible and are skipped each round. Pick a model per AI, and crown one AI the <b>Builder</b> with its Builder button. At least two distinct model families are needed; three or more is recommended.</td></tr>
+<tr><td>2. Your Project</td><td>Six fields every reviewer and the Builder read on every round: document type, target audience, desired outcome, scope and constraints, tone and voice, and additional instructions. A template can fill all six.</td></tr>
+<tr><td>3. Reference Material <span class="small">(optional)</span></td><td>Source content the hive consults but never edits — style guides, RFP requirements, source recipes, interview transcripts, scoring rubrics. Often the biggest lever on convergence speed.</td></tr>
+<tr><td>4. Starting Document</td><td><b>Upload File</b> (Word .docx, PDF, PowerPoint .pptx, Excel .xlsx/.xlsm, Markdown, plain text), <b>Paste Text</b>, or <b>Start from Scratch</b> so the hive writes the first version from your project fields. PDF import includes an AI-vision re-extract for scanned or heavily designed files.</td></tr></table>
+<h2>A round, end to end</h2>
+<ol class="steps">
+<li><b>Smoke the Hive.</b>WaxFrame sends the document to every reviewer in parallel. The Live Console streams which AI is sending, responding, succeeding or failing.</li>
+<li><b>Reviewers respond.</b>Each returns a numbered list of specific suggestions.</li>
+<li><b>The Builder rewrites.</b>It reads all feedback, merges what makes sense, rewrites the document in full, and flags genuine disagreements as conflict cards.</li>
+<li><b>You decide.</b>For each conflict, pick an option, type your own resolution, bypass it if you already fixed it inline, or decline to suppress it. Decisions apply immediately and lock.</li>
+<li><b>Iterate.</b>Run another round until reviewer disagreement drops and the document stabilizes. There is no forced endpoint.</li>
+</ol>
+<p>The Notes drawer doubles as a handyman: write a directive such as "rewrite the first paragraph" and click <b>Send to Builder</b> to run just that task without calling every reviewer. Export the final document by itself, or a full transcript of every round, response, rewrite and conflict.</p>
+</section>
+
+<section class="page">
+<h1>Document templates</h1>
+<p>WaxFrame ships with <b>27 built-in templates in 6 categories</b>. Each fills your Project fields with proven starting content for that document type, so setup takes seconds instead of writing the instructions from scratch. Most templates support both starting from scratch and refining an existing draft.</p>
+<table class="tight"><tr><th>Category</th><th>Templates</th></tr>
+<tr><td>Quick Start</td><td>Quick Start (a chocolate-chip cookie recipe — a low-stakes first run)</td></tr>
+<tr><td>Career &amp; Hiring</td><td>Cover Letter · Job Description · Résumé · LinkedIn About · Thank-You Letter</td></tr>
+<tr><td>Business &amp; Sales</td><td>Business Proposal · Email &amp; Outreach · Executive Summary · RFP Response</td></tr>
+<tr><td>Content &amp; Marketing</td><td>Blog Post / Article · Presentation Outline · LinkedIn Post</td></tr>
+<tr><td>Personal &amp; Everyday</td><td>Recipe · Contractor / Vendor Letter</td></tr>
+<tr><td>Reviews &amp; Recommendations</td><td>Product Review (general, plus Amazon, Walmart, Target, Newegg and Best Buy versions) · Restaurant Review · Hotel Review · Business / Service Review · Trim to TripAdvisor · Trim to Google Maps · Rewrite as Yelp</td></tr></table>
+<div class="callout"><p class="k">Tip — mode choice matters</p>
+<p>If an existing draft is far from where you want to end up, refining it usually takes more rounds than starting fresh; the hive spends early rounds debating the old content. When in doubt, start from scratch.</p></div>
+<p>The Quick Start template and the three platform templates at the end of the Reviews category each support a single path: Quick Start starts from scratch, and the platform templates reshape an existing review. Browse the full catalog at waxframe.com/templates.html.</p>
+
+<h1 style="margin-top:.3in">Building your hive</h1>
+<div class="callout"><p class="k">Tip — build a diverse hive</p>
+<p>Model-family diversity matters more than raw count. One OpenAI, one Anthropic and one Google model surface more real disagreement than three OpenAI models. A hive of near-identical fine-tunes is functionally one reviewer with several voices.</p></div>
+<h2>Minimum hive</h2>
+<p>At least two AIs are required: a reviewer plus a Builder. Free options exist — a Gemini key (billing off) and a Cohere trial key cover the minimum at no cost. A hive of three or more, for example free Gemini plus two paid providers (about $10 in one-time credits), converges faster and settles more disagreements before they reach your conflict panel.</p>
+</section>
+
+<section class="page">
+<h1>Supported AIs</h1>
+<p>WaxFrame is provider-neutral: you choose which AIs are in your hive based on the keys you have. You can change any AI's model at any time from the Set up your hive screen.</p>
+<table class="tight"><tr><th>Provider</th><th>Notes</th></tr>
+<tr><td>Anthropic (Claude)</td><td>Routes through the disclosed WaxFrame Cloudflare relay, because Anthropic does not allow direct browser calls. Paid.</td></tr>
+<tr><td>OpenAI (ChatGPT)</td><td>Direct from the browser. Paid.</td></tr>
+<tr><td>Google (Gemini)</td><td>Direct. Free only while your Google AI Studio account has billing disabled; free-tier content may be used by Google.</td></tr>
+<tr><td>xAI (Grok), Mistral, Perplexity</td><td>Direct. Paid; most of these providers ask for a one-time minimum credit, typically starting at $5.</td></tr>
+<tr><td>DeepSeek</td><td>Direct. The most cost-effective Builder, but the slowest responder.</td></tr>
+<tr><td>Cohere, Together AI, Jamba (AI21)</td><td>Direct, with Quick Add presets. Cohere offers a trial key.</td></tr>
+<tr><td>SubQ</td><td>Direct, Quick Add preset; early-access key required. WaxFrame sends <code>store: false</code> with each request.</td></tr>
+<tr><td>Ollama, LM Studio, Open WebUI</td><td>Local or self-hosted. Use <b>Import from Model Server</b>; no key needed when the server does not require one.</td></tr>
+<tr><td>Custom AI</td><td>Any OpenAI-compatible endpoint. The server must allow cross-origin requests (CORS) from the page.</td></tr></table>
+<h2>Choosing the Builder</h2>
+<p>The Builder rewrites the entire document every round and uses far more tokens than any reviewer, so it needs a paid plan with real capacity. Claude, ChatGPT, Gemini and DeepSeek all handle large documents reliably. If Gemini is your Builder with Google AI Studio billing enabled, requests are charged per token; keeping AI Studio billing off keeps it free but means the free-tier data terms apply.</p>
+<h2>Confidential documents</h2>
+<p>What a provider does with your text — whether it keeps it or trains on it — is governed by your agreement with that provider and varies by tier. Free tiers commonly allow reuse of submitted content. For confidential, commercially sensitive or client material, use a paid key with terms you have reviewed, or a local model.</p>
+
+</section>
+
+<section class="page">
+<h1>Privacy &amp; where your data lives</h1>
+<table class="tight"><tr><th>Item</th><th>Where it lives</th></tr>
+<tr><td>API keys</td><td>Your browser's localStorage, per profile and per machine. Sent only to the provider each key belongs to.</td></tr>
+<tr><td>Documents and prompts</td><td>Your browser. Reviewers and the Builder see them in flight to do their work; WaxFrame has no server that stores them.</td></tr>
+<tr><td>Session state and history</td><td>Your browser's IndexedDB. It survives restarts; clearing site data removes it. It is not encrypted at rest.</td></tr>
+<tr><td>Backups and exports</td><td>JSON and document files written to your downloads folder. You control where they go.</td></tr>
+<tr><td>License key</td><td>Saved in your browser. It is sent to Gumroad only when you enter or replace it, to verify it.</td></tr></table>
+<div class="callout"><p class="k">One exception — Claude</p>
+<p>Claude traffic passes through a small Cloudflare Worker operated by WaxFrame's developer (waxframe-claude-proxy.weirdave.workers.dev). It forwards each request to Anthropic and returns the response. It does not log or persist your key or prompt content, but it necessarily sees them in transit. Every other provider connects directly from your browser, with no WaxFrame intermediary. The full policy is at waxframe.com/privacy.html.</p></div>
+<h1 style="margin-top:.25in">License &amp; support</h1>
+<p>WaxFrame Professional is open source under <b>AGPL-3.0</b>. You can read the source, fork it, modify it and run your own copy; the AGPL requires that if you run a modified version as a service for others, you make your changes available under the same license. A WaxFrame Pro license, sold once through Gumroad, unlocks unlimited rounds after the 3 free trial rounds.</p>
+<table class="tight"><tr><th>Resource</th><th>Where</th></tr>
+<tr><td>Source</td><td>github.com/WeirDave/WaxFrame-Professional</td></tr>
+<tr><td>Web app</td><td>waxframe.com</td></tr>
+<tr><td>Buy a license</td><td>weirdave.gumroad.com/l/WaxFrame</td></tr>
+<tr><td>Help &amp; troubleshooting</td><td>waxframe.com/help.html — plain fixes first, then a redacted diagnostic bundle (keys, license keys and document text removed) and a pre-filled GitHub issue link.</td></tr>
+<tr><td>Bug reports</td><td>github.com/WeirDave/WaxFrame-Professional/issues</td></tr></table>
+</section>
+
+<section class="page">
+<h1>Running WaxFrame</h1>
+<h2>Hosted</h2>
+<p>Open <b>waxframe.com</b>. Nothing to download. WaxFrame is desktop-only: the minimum window is 1366 × 600 px, and 1600 px wide or more is recommended.</p>
+<h2>Portable and air-gapped</h2>
+<p>For corporate networks, on-prem servers, secure rooms or anywhere you would rather not depend on an outside host, keep a copy on the machine. Every library — PDF.js, Mammoth, JSZip, SheetJS and docx — and every font is self-hosted in the app folder. There are no CDN calls, no <code>npm install</code> and no build step. Once loaded, WaxFrame talks only to the AI endpoints you point it at.</p>
+<p><b>One command, Windows (PowerShell):</b></p>
+<p><code>irm https://raw.githubusercontent.com/WeirDave/WaxFrame-Professional/main/Install-WaxFrame.ps1 | iex</code></p>
+<p><b>One command, Mac or Linux:</b></p>
+<p><code>curl -fsSL https://raw.githubusercontent.com/WeirDave/WaxFrame-Professional/main/Install-WaxFrame.command | bash</code></p>
+<p>The installer offers a <b>Git</b> install (a tracked checkout that updates in seconds) or a <b>ZIP</b> install (no dependencies; each update re-downloads the app and verifies its SHA-256). Either way you land on the newest tagged release, and <code>Update-WaxFrame.cmd</code> (Windows) or <code>Update-WaxFrame.command</code> (Mac/Linux) in that folder handles updates from then on.</p>
+<p><b>By hand:</b> open the Releases page on GitHub, download <code>WaxFrame-Professional-X.Y.Z.zip</code> from Assets, extract it to any folder, USB stick, network share or internal web server, and open <code>index.html</code>. Each ZIP ships with a <code>.sha256</code> file for integrity checking. Your license is separate from the app, so installing or reinstalling never touches it.</p>
+
+</section>
+
+</body></html>

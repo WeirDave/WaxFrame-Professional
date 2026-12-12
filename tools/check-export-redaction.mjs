@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261209-001
+// Build: 20261212-001
 // check-export-redaction.mjs — do the files WaxFrame hands out actually
 // carry what the redaction code says they carry?
 //
