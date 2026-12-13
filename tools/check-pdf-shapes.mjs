@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261212-001
+// Build: 20261213-001
 // check-pdf-shapes.mjs — the PDF shapes that break PDF engines, against BOTH
 // engines WaxFrame ships.
 //

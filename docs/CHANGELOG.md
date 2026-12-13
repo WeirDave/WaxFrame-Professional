@@ -1,5 +1,51 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.620 — GPT-6 Astra is removed from the OpenAI model list
+
+**Released:** 2026-12-13
+**Build:** 20261213-001
+
+### What changed
+
+**OpenAI (ChatGPT) model list**
+
+- **GPT-6 Astra is removed** from the OpenAI model list. It was priced at $10.00 input and $50.00
+  output per million tokens, the highest of any model in the list. The default stays `gpt-6.1-sol`
+  ($2.00 and $10.00).
+- **AI API Pricing page and session spend meter:** the GPT-6 Astra row is removed, so no price is
+  listed for it.
+- **Saved hives are not changed.** A hive saved with `gpt-6-astra` keeps that choice.
+
+**Pricing service**
+
+- The weekly model-list check no longer reports Gemini Nano Banana 3 (an image model) or OpenAI's
+  healthcare model configurations (`gpt-6.3-astra-healthcare`, `gpt-6.1-terra-healthcare`,
+  `gpt-6-luna-healthcare`) as new models.
+
+### Known limits
+
+- GPT-6.3 Astra ($8.00 and $40.00 per million tokens) is not added. It stays in the weekly check as
+  an untracked model.
+- The pricing service needs a redeploy for the weekly-check change to take effect.
+
+### Verification
+
+- `node tools/release-check.mjs` (all stages).
+- `tools/pricing-worker/check-price-parsers-live.mjs`: every remaining price matches the
+  providers' pages.
+- New cases in `tools/pricing-worker/test-roster.mjs` for the four skipped ids and for
+  `gpt-6.3-astra` and `gpt-6.1-terra`, which are still reported.
+
+### Files touched
+
+`js/provider-catalog.js`, `js/pricing-renderer.js`, `tools/pricing-worker/data/pricing-seed.json`,
+`tools/pricing-worker/src/roster.js`, `tools/pricing-worker/test-roster.mjs`, the backlog file
+(v383 to v384) and the version stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.619 — Rebuilt Getting Started and README PDFs, template count corrected in the manual
 
 **Released:** 2026-12-12

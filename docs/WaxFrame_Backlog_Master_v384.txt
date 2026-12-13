@@ -1,5 +1,5 @@
-WaxFrame Backlog Master v383
-2026-12-12
+WaxFrame Backlog Master v384
+2026-12-13
 
 ABOUT THIS DOCUMENT
 ────────────────────────────────────────────────────────────
@@ -25,6 +25,16 @@ ships.
 
 
 
+
+v383 — OPENAI PREMIUM ROW REMOVED, TWO ROSTER FILTERS (v3.63.620).
+
+Shipped: gpt-6-astra ($10/$50) is out of the OpenAI picker, the pricing seed and the pricing page,
+because WaxFrame writes documents and no round had ever been run on it. gpt-6.3-astra ($8/$40,
+1.05M context, 128K output) was priced and left out. The roster check now skips
+gemini-nano-banana-3 (an image model) and any id containing -healthcare.
+Open: gpt-5.5 and gpt-5.6-sol ($5/$30) cost 2.5 times gpt-6.1-sol ($2/$10) and are older. They stay
+listed because saved hives may use them; decide whether to prune them. gpt-6.1-terra, gpt-6.2-astra,
+gpt-6.2-sol and gpt-6.3-astra are not tracked and stay as roster alerts by decision.
 
 v382 — FACEBOOK PAGE LINKED (v3.63.618).
 

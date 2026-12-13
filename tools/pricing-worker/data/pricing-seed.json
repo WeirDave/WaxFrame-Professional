@@ -398,18 +398,6 @@
           "status": "verified"
         },
         {
-          "id": "gpt-6-astra",
-          "inputPerM": 10,
-          "outputPerM": 50,
-          "contextWindow": "1.05M",
-          "maxOutput": "128K",
-          "estPerRound": 0.15,
-          "estNote": "long-context pricing: $20.00/$75.00 per M once a request's prompt passes 272K tokens",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-12-06T12:00:52.629Z",
-          "status": "verified"
-        },
-        {
           "id": "gpt-6-luna",
           "inputPerM": 0.1,
           "outputPerM": 0.5,

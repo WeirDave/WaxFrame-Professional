@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — provider-catalog.js
-// Build: 20261212-001
+// Build: 20261213-001
 // ============================================================
 // One data record per AI provider, plus the small set of dispatchers that
 // turn that record into a working API_CONFIGS entry, model-list filter, and
@@ -686,9 +686,10 @@
       // works; the first request is rejected for max_tokens and the learned
       // max_completion_tokens retry (v3.63.516) recovers it once per model. $2/$10 per M
       // against gpt-5.6-sol's $4/$20, 1.05M context, 128K output, image input.
-      // gpt-5.6-sol stays listed. gpt-6-astra ($10/$50) and gpt-6-luna ($0.10/$0.50) were
-      // added in v3.63.579 and have not had a Builder round.
-      fallback: ['gpt-6.1-sol', 'gpt-5.6-sol', 'gpt-6-astra', 'gpt-6-luna', 'gpt-5.5', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-5.4-nano']
+      // gpt-5.6-sol stays listed. gpt-6-luna ($0.10/$0.50) was added in v3.63.579 and has not
+      // had a Builder round. gpt-6-astra ($10/$50) was removed in v3.63.620: a premium tier is
+      // not needed for writing, and no round had ever been run on it.
+      fallback: ['gpt-6.1-sol', 'gpt-5.6-sol', 'gpt-6-luna', 'gpt-5.5', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-5.4-nano']
     },
     {
       id: 'copilot', label: 'Microsoft (Copilot)',
