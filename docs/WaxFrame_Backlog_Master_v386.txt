@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v385
+WaxFrame Backlog Master v386
 2026-12-13
 
 ABOUT THIS DOCUMENT
@@ -29,10 +29,10 @@ ships.
 v384 — GPT-5.5 AND GPT-5.6 SOL REMOVED FROM THE OPENAI LIST (v3.63.621).
 
 Shipped: both ($5/$30) are out of the OpenAI picker, the pricing seed and the pricing page.
-Open: VISION_DEFAULTS.chatgpt in js/app.js is still gpt-5.5, so scanned-document reading with
-ChatGPT still calls a model that is no longer listed or priced. Move it to gpt-6.1-sol (which takes
-image input) only after a real OCR request has run on it. js/provider-catalog.js LIMITS_TABLE
-still holds limits for gpt-5.5 and gpt-5.6-sol for hives that saved them.
+Follow-up shipped in v3.63.622: VISION_DEFAULTS.chatgpt is now gpt-6.1-sol after a real
+single-page OCR request passed. Open: a multi-page scanned PDF has not been run on it.
+js/provider-catalog.js LIMITS_TABLE still holds limits for gpt-5.5 and gpt-5.6-sol for hives that
+saved them.
 
 v383 — OPENAI PREMIUM ROW REMOVED, TWO ROSTER FILTERS (v3.63.620).
 

@@ -1,5 +1,40 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.622 — Scanned documents read with ChatGPT use GPT-6.1 Sol
+
+**Released:** 2026-12-13
+**Build:** 20261213-003
+
+### What changed
+
+**Scanned PDFs and images**
+
+- **ChatGPT reads scanned pages with `gpt-6.1-sol`** when no vision model is configured. It was
+  `gpt-5.5`, which is no longer in the OpenAI model list. A vision model set in the AI's settings
+  still takes priority.
+
+### Verification
+
+- One synthetic scanned page was sent to `gpt-6.1-sol` with the same request the app builds (same
+  prompt, `max_completion_tokens` 8192, `detail: high`). The response was HTTP 200 with finish
+  reason `stop`, 933 input and 75 output tokens. The text was complete: a word split across a line
+  break with a hyphen was rejoined, `forty-two` and `well-known` kept their hyphens, a dollar
+  amount was exact, and no commentary was added.
+- `node tools/release-check.mjs` (all stages).
+
+### Known limits
+
+- The check used one single-page image. A multi-page scanned PDF has not been run on `gpt-6.1-sol`.
+
+### Files touched
+
+`js/app.js`, `js/provider-catalog.js` (comment), the backlog file (v385 to v386) and the version
+stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.621 — GPT-5.5 and GPT-5.6 Sol are removed from the OpenAI model list
 
 **Released:** 2026-12-13

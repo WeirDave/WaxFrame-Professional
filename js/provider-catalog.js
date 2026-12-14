@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — provider-catalog.js
-// Build: 20261213-002
+// Build: 20261213-003
 // ============================================================
 // One data record per AI provider, plus the small set of dispatchers that
 // turn that record into a working API_CONFIGS entry, model-list filter, and
@@ -690,7 +690,7 @@
       // gpt-6-astra ($10/$50) was removed in v3.63.620 and gpt-5.5 and gpt-5.6-sol ($5/$30)
       // in v3.63.621: a premium tier is not needed for writing, and gpt-6.1-sol is newer at
       // $2/$10. A hive saved with a removed model keeps it. LIMITS_TABLE below still knows
-      // their limits, and VISION_DEFAULTS.chatgpt in js/app.js is still gpt-5.5.
+      // their limits.
       fallback: ['gpt-6.1-sol', 'gpt-6-luna', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-5.4-nano']
     },
     {

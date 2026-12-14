@@ -54,7 +54,7 @@ if (typeof window !== 'undefined') {
 
 // ============================================================
 //  WaxFrame — app.js
-// Build: 20261213-002
+// Build: 20261213-003
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -1356,7 +1356,7 @@ let _lineNumDebounce = null;
 
 // ── VERSION ──
 // APP_VERSION lives in version.js — loaded before app.js on every page.
-const BUILD = '20261213-002';         // build stamp — update each session
+const BUILD = '20261213-003';         // build stamp — update each session
 
 // v3.63.61 / v3.63.320 — Central round-completion hook. Originally added
 // (v3.63.61) as forensic instrumentation for a round-counter bug where
@@ -3775,7 +3775,9 @@ const REFINE_GOAL_MAX_CHARS = 800;
 // place rather than scattered inline. Each provider's OCR call uses
 // `visionCfg.model || VISION_DEFAULTS[provider]` so a user-set model always wins.
 const VISION_DEFAULTS = {
-  chatgpt: 'gpt-5.5',
+  // v3.63.622 - was gpt-5.5. One synthetic scanned page sent to gpt-6.1-sol returned HTTP 200,
+  // finish_reason stop, and a clean transcription (split word rejoined, compound hyphens kept).
+  chatgpt: 'gpt-6.1-sol',
   claude:  'claude-sonnet-5-5',
   gemini:  'gemini-3.8-flash',
   grok:    'grok-4.7',
@@ -14022,8 +14024,8 @@ async function extractPDF(file, options = {}) {
     // of extractPDF doesn't care which one is live.
     const isFile = (location.protocol === 'file:');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = isFile
-      ? './lib/pdf.worker.min.js?v=3.63.621'    // 3.x UMD classic-script worker
-      : './lib/pdf.worker.min.mjs?v=3.63.621';  // 6.x ESM module worker
+      ? './lib/pdf.worker.min.js?v=3.63.622'    // 3.x UMD classic-script worker
+      : './lib/pdf.worker.min.mjs?v=3.63.622';  // 6.x ESM module worker
     window._pdfjsWorkerSet = true;
   }
 
