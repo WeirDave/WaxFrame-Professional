@@ -362,30 +362,6 @@
       "recommendationNote": "Strong all-rounder — fast, reliable formatting compliance, consistent convergence behavior. A good default for long-form documents where Builder speed matters.",
       "models": [
         {
-          "id": "gpt-5.5",
-          "inputPerM": 5,
-          "outputPerM": 30,
-          "contextWindow": "1.05M",
-          "maxOutput": "128K",
-          "estPerRound": 0.085,
-          "estNote": null,
-          "sourceUrl": "https://platform.openai.com/settings/organization/billing/overview",
-          "verifiedAt": "2026-12-06T12:00:52.629Z",
-          "status": "verified"
-        },
-        {
-          "id": "gpt-5.6-sol",
-          "inputPerM": 5,
-          "outputPerM": 30,
-          "contextWindow": "1.05M",
-          "maxOutput": "128K",
-          "estPerRound": 0.085,
-          "estNote": null,
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "verifiedAt": "2026-12-07T12:00:00Z",
-          "status": "verified"
-        },
-        {
           "id": "gpt-6.1-sol",
           "inputPerM": 2,
           "outputPerM": 10,

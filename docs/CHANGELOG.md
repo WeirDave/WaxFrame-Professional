@@ -1,5 +1,48 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.621 — GPT-5.5 and GPT-5.6 Sol are removed from the OpenAI model list
+
+**Released:** 2026-12-13
+**Build:** 20261213-002
+
+### What changed
+
+**OpenAI (ChatGPT) model list**
+
+- **GPT-5.5 and GPT-5.6 Sol are removed** from the OpenAI model list. Both were priced at $5.00 input
+  and $30.00 output per million tokens. The default `gpt-6.1-sol` ($2.00 and $10.00) is newer and
+  costs 60% less. The list is now `gpt-6.1-sol`, `gpt-6-luna`, `gpt-5.6-terra`, `gpt-5.6-luna`,
+  `gpt-5.4`, `gpt-5.4-mini` and `gpt-5.4-nano`.
+- **AI API Pricing page and session spend meter:** the rows for both models are removed, so no price
+  is listed for them.
+- **Saved hives are not changed.** A hive saved with either model keeps that choice.
+
+**User manual**
+
+- The example model shown for ChatGPT is now `gpt-6.1-sol`.
+
+### Known limits
+
+- Reading a scanned PDF or an image with ChatGPT still uses `gpt-5.5` when no vision model is
+  configured. That default is unchanged, because no scanned-document request has been sent to any
+  other OpenAI model.
+- The pricing service needs its seed uploaded for the pricing page to drop the two rows.
+
+### Verification
+
+- `node tools/release-check.mjs` (all stages).
+- `tools/pricing-worker/check-price-parsers-live.mjs`: every remaining price matches the
+  providers' pages.
+
+### Files touched
+
+`js/provider-catalog.js`, `js/pricing-renderer.js`, `tools/pricing-worker/data/pricing-seed.json`,
+`waxframe-user-manual.html`, the backlog file (v384 to v385) and the version stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.620 — GPT-6 Astra is removed from the OpenAI model list
 
 **Released:** 2026-12-13
