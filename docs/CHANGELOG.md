@@ -1,5 +1,43 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.623 — ChatGPT requests no longer fail once before succeeding
+
+**Released:** 2026-12-17
+**Build:** 20261217-001
+
+### What changed
+
+**OpenAI (ChatGPT) requests**
+
+- **The first request to a newly selected OpenAI model is no longer refused.** Requests addressed to
+  `api.openai.com` now send the output limit as `max_completion_tokens` from the start. Before, the
+  first request to each model sent `max_tokens`, the Live Console showed an HTTP 400 error, and the
+  request was sent again with the other name.
+- This applies to hive rounds, the connection tests, the model recommendation and the tier
+  classification.
+- Other providers are unchanged. A gateway in front of OpenAI models still learns the parameter name
+  from its first refusal.
+
+### Verification
+
+- New checks in `tools/test-provider-extractors.mjs`: `max_completion_tokens` for `api.openai.com`;
+  `max_tokens` for xAI, a local server, a look-alike host and a missing address.
+- `node tools/release-check.mjs`, `node tools/flow-check.mjs` and
+  `node tools/check-hostile-provider.mjs`.
+
+### Known limits
+
+- No request was sent to OpenAI to test this change.
+
+### Files touched
+
+`js/provider-catalog.js`, `js/app.js`, `tools/test-provider-extractors.mjs`, the backlog file (v386
+to v387) and the version stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.622 — Scanned documents read with ChatGPT use GPT-6.1 Sol
 
 **Released:** 2026-12-13

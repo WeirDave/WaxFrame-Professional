@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — tools/test-provider-extractors.mjs
-// Build: 20261213-003
+// Build: 20261217-001
 // ============================================================
 // Fixture-based regression test for provider response-shape drift.
 // Backlog item 4 (docs/WaxFrame_Backlog_Master_v267.txt) — v3.63.410 shipped
@@ -930,6 +930,24 @@ check('null input is handled', WFProviderCatalog.parseParamRename(null), null);
 check('a message naming the same parameter twice is not a rename',
   WFProviderCatalog.parseParamRename(
     "Unsupported parameter: 'max_tokens'. Use 'max_tokens' instead."), null);
+
+console.log('\u25b6 Which key carries the budget (api.openai.com vs everywhere else)');
+
+// api.openai.com takes max_completion_tokens from the first send, for a model
+// id nothing has been learned about, so no refused request is needed to find out.
+const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
+const freshOAI = JSON.parse(CONFIGS_FOR_BUDGET.chatgpt.bodyFn('gpt-unseen', ENVELOPE_FOR_BUDGET, OPENAI_URL));
+check('a request to OpenAI states max_completion_tokens', freshOAI.max_completion_tokens, 32768);
+check('and does not also send max_tokens', freshOAI.max_tokens, undefined);
+for (const url of ['https://api.x.ai/v1/chat/completions', 'http://localhost:11434/v1/chat/completions',
+                   'https://api.openai.com.example.com/v1/chat/completions', 'not a url', undefined]) {
+  check('max_tokens is kept for ' + url,
+    JSON.parse(CONFIGS_FOR_BUDGET.grok.bodyFn('gpt-unseen', ENVELOPE_FOR_BUDGET, url)).max_tokens, 32768);
+}
+CATALOG_ROOT.WF_OUTPUT_BUDGET_OVERRIDE = 0;
+const omitOfficial = JSON.parse(CONFIGS_FOR_BUDGET.chatgpt.bodyFn('gpt-unseen', ENVELOPE_FOR_BUDGET, OPENAI_URL));
+CATALOG_ROOT.WF_OUTPUT_BUDGET_OVERRIDE = null;
+check('an omit override still drops the key on OpenAI', omitOfficial.max_completion_tokens, undefined);
 
 console.log('\u25b6 Budget rejection wording (parseBudgetRejection)');
 

@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — provider-catalog.js
-// Build: 20261213-003
+// Build: 20261217-001
 // ============================================================
 // One data record per AI provider, plus the small set of dispatchers that
 // turn that record into a working API_CONFIGS entry, model-list filter, and
@@ -326,11 +326,18 @@
   // OpenAI's newer models reject `max_tokens` outright and require
   // `max_completion_tokens`; everything else WaxFrame talks to in this shape
   // — every local server, Together, DeepSeek, Mistral, Grok, Perplexity —
-  // still wants `max_tokens`. There is no way to tell from the model id
-  // without guessing at a naming convention that changes, so the key is
-  // LEARNED from the provider's own rejection and remembered. app.js owns
-  // the persistence; this is the lookup.
-  function budgetKeyFor(model) {
+  // still wants `max_tokens`. OpenAI's own host takes `max_completion_tokens`
+  // on its current and older Chat Completions models alike, so a request
+  // addressed there states it from the first send, whatever the model id.
+  // Anywhere else (a gateway fronting OpenAI models) the model id says
+  // nothing reliable, so the key is LEARNED from the provider's own rejection
+  // and remembered. app.js owns the persistence; this is the lookup.
+  function isOfficialOpenAIEndpoint(endpoint) {
+    try { return new URL(endpoint).hostname.toLowerCase() === 'api.openai.com'; }
+    catch (e) { return false; }
+  }
+  function budgetKeyFor(model, endpoint) {
+    if (isOfficialOpenAIEndpoint(endpoint)) return 'max_completion_tokens';
     try {
       if (root && typeof root.WF_BUDGET_KEY_FOR === 'function') {
         var k = root.WF_BUDGET_KEY_FOR(model);
@@ -399,7 +406,7 @@
 
   // Body builders — one per WaxFrame format.
   var BODY_BUILDERS = {
-    'openai-chat': function (model, prompt) {
+    'openai-chat': function (model, prompt, endpoint) {
       var p = buildSysUsr(prompt);
       var body = {
         model: model,
@@ -412,13 +419,13 @@
       // apply. That handed every gateway in front of us the right to cap the
       // build silently. Now stated explicitly, which also suppresses an Open
       // WebUI admin default (it fills the key only when absent).
-      // v3.63.516 — the KEY is learned, not assumed: OpenAI's newer models
-      // reject max_tokens and require max_completion_tokens, while every
-      // other OpenAI-shape endpoint still wants max_tokens. A null budget
+      // v3.63.516 — the KEY depends on where the request is going (see
+      // budgetKeyFor): OpenAI's newer models reject max_tokens, while most
+      // other OpenAI-shape endpoints still want it. A null budget
       // means send neither, which is what the reject-and-learn retry needs
       // when a provider refuses the budget without naming a ceiling.
       var oaiBudget = resolveOutputBudget(model);
-      if (oaiBudget != null) body[budgetKeyFor(model)] = oaiBudget;
+      if (oaiBudget != null) body[budgetKeyFor(model, endpoint)] = oaiBudget;
       // v3.63.499 — stream when the caller asked for it. stream_options
       // include_usage is what makes a streamed response still report token
       // counts; without it the usage block never arrives and truncation

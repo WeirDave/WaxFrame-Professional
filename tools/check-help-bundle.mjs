@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261213-003
+// Build: 20261217-001
 // check-help-bundle.mjs — what leaves the Help page carries no credential.
 //
 // help.html assembles its own diagnostic bundle (js/help-page.js) and its own

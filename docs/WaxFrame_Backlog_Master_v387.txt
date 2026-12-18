@@ -1,5 +1,5 @@
-WaxFrame Backlog Master v386
-2026-12-13
+WaxFrame Backlog Master v387
+2026-12-17
 
 ABOUT THIS DOCUMENT
 ────────────────────────────────────────────────────────────
@@ -25,6 +25,11 @@ ships.
 
 
 
+
+v387 — OPENAI REQUESTS STATE max_completion_tokens FROM THE FIRST SEND (v3.63.623).
+
+Shipped: budgetKeyFor() returns max_completion_tokens for api.openai.com, so a newly picked OpenAI
+model is no longer refused once before the retry. Open: not yet run against live OpenAI.
 
 v384 — GPT-5.5 AND GPT-5.6 SOL REMOVED FROM THE OPENAI LIST (v3.63.621).
 

@@ -54,7 +54,7 @@ if (typeof window !== 'undefined') {
 
 // ============================================================
 //  WaxFrame — app.js
-// Build: 20261213-003
+// Build: 20261217-001
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -368,10 +368,12 @@ function _writeLimitsStore(key, obj) {
 // Every other OpenAI-shape endpoint WaxFrame talks to — every local server,
 // Together, DeepSeek, Mistral, Grok, Perplexity — still wants `max_tokens`,
 // so this cannot be switched globally, and the model id cannot be pattern-
-// matched without guessing at a naming convention that keeps changing. The
-// key is learned from the provider's own rejection the first time it happens
-// and remembered per provider+model, so it costs exactly one refused request
-// per model rather than one per round.
+// matched without guessing at a naming convention that keeps changing.
+// Requests to api.openai.com itself are settled by the host (budgetKeyFor in
+// provider-catalog.js). This store covers the rest, such as a gateway in
+// front of OpenAI models: the key is learned from the rejection the first time
+// it happens and remembered per provider+model, so it costs exactly one
+// refused request per model rather than one per round.
 const LS_BUDGET_KEYS = 'waxframe_budget_keys';
 
 function wfBudgetKeyFor(model) {
@@ -1356,7 +1358,7 @@ let _lineNumDebounce = null;
 
 // ── VERSION ──
 // APP_VERSION lives in version.js — loaded before app.js on every page.
-const BUILD = '20261213-003';         // build stamp — update each session
+const BUILD = '20261217-001';         // build stamp — update each session
 
 // v3.63.61 / v3.63.320 — Central round-completion hook. Originally added
 // (v3.63.61) as forensic instrumentation for a round-counter bug where
@@ -8527,7 +8529,7 @@ function validateKeyOnSave(aiId, keyAtFire) {
   const stillCurrent = () => API_CONFIGS[ai.provider]?._key === keyAtFire;
 
   // One-word probe — mirrors testApiKey's prompt. Keeps token cost trivial.
-  const body = cfg.bodyFn(cfg.model, 'Reply with exactly one word: CONNECTED');
+  const body = cfg.bodyFn(cfg.model, 'Reply with exactly one word: CONNECTED', cfg.endpoint);
 
   fetch(cfg.endpoint, {
     method: 'POST',
@@ -8713,7 +8715,7 @@ async function testApiKey(id) {
   if (modal)    modal.classList.add('active');
   if (btn) { btn.textContent = '…'; btn.disabled = true; }
 
-  const sentBody = cfg.bodyFn(cfg.model, 'Reply with exactly one word: CONNECTED');
+  const sentBody = cfg.bodyFn(cfg.model, 'Reply with exactly one word: CONNECTED', cfg.endpoint);
   if (sentEl) {
     try { sentEl.textContent = JSON.stringify(JSON.parse(sentBody), null, 2); }
     catch { sentEl.textContent = sentBody; }
@@ -8971,7 +8973,7 @@ async function runSingleKeyTest(ai) {
 
   const _model = getModelForAI(ai);
   const endpoint = cfg.endpointFn ? cfg.endpointFn(_model) : cfg.endpoint;
-  const sentBody = cfg.bodyFn(_model, 'Reply with exactly one word: CONNECTED');
+  const sentBody = cfg.bodyFn(_model, 'Reply with exactly one word: CONNECTED', endpoint);
   rec.endpoint = endpoint;
   try { rec.sentBody = JSON.stringify(JSON.parse(sentBody), null, 2); }
   catch { rec.sentBody = sentBody; }
@@ -10485,7 +10487,7 @@ async function classifyTiersForProvider(provider, opts) {
       // models reject max_tokens and require max_completion_tokens.
       body = JSON.stringify(Object.assign(
         { model: askerModel, messages: [{ role: 'user', content: askerPrompt }] },
-        { [window.WFProviderCatalog.budgetKeyFor(askerModel)]: 400 }));
+        { [window.WFProviderCatalog.budgetKeyFor(askerModel, url)]: 400 }));
     }
     // v3.63.333 — Single backoff retry on 429. classifyTiersForAllKeyed
     // fans out to every keyed provider in parallel; per-minute quotas
@@ -10683,7 +10685,7 @@ async function recommendModel({ cacheId, endpoint, format, key, models, askingMo
       // models reject max_tokens and require max_completion_tokens.
       body = JSON.stringify(Object.assign(
         { model: askingModel, messages: [{ role: 'user', content: prompt }] },
-        { [window.WFProviderCatalog.budgetKeyFor(askingModel)]: 300 }));
+        { [window.WFProviderCatalog.budgetKeyFor(askingModel, url)]: 300 }));
     }
 
     const resp = await fetch(url, { method: 'POST', headers, body });
@@ -14024,8 +14026,8 @@ async function extractPDF(file, options = {}) {
     // of extractPDF doesn't care which one is live.
     const isFile = (location.protocol === 'file:');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = isFile
-      ? './lib/pdf.worker.min.js?v=3.63.622'    // 3.x UMD classic-script worker
-      : './lib/pdf.worker.min.mjs?v=3.63.622';  // 6.x ESM module worker
+      ? './lib/pdf.worker.min.js?v=3.63.623'    // 3.x UMD classic-script worker
+      : './lib/pdf.worker.min.mjs?v=3.63.623';  // 6.x ESM module worker
     window._pdfjsWorkerSet = true;
   }
 
@@ -21585,7 +21587,7 @@ async function callAPI(ai, prompt, notesContext = '', role = 'unknown', metaOut 
     // v3.63.589 — hosts that offer a per-request storage opt-out (SubQ) get it
     // here, on the one call that carries document text. The connection tests
     // send a fixed one-word prompt and are left alone.
-    const _sentBody = window.WFProviderCatalog.withStorageOptOut(endpoint, cfg.bodyFn(_model, prompt));
+    const _sentBody = window.WFProviderCatalog.withStorageOptOut(endpoint, cfg.bodyFn(_model, prompt, endpoint));
     _restoreGlobals();
     _requestedBudget = window.WFProviderCatalog.requestedOutputBudget(_sentBody);
     // v3.63.513 — Gemini streams from a different METHOD, not a body flag:
