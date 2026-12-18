@@ -1,5 +1,42 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.624 — Cohere model tiers are picked again
+
+**Released:** 2026-12-17
+**Build:** 20261217-002
+
+### What changed
+
+**Model tier classification**
+
+- **Cohere now gets its cheap, balanced, thinker and fast model picks.** The classification request
+  allowed a reply of 400 tokens. Cohere's `command-a-plus` writes its reasoning before its answer, so
+  the reply was cut off before the tier lines and every tier came back empty. The limit is now 4000
+  tokens for every provider that is asked in the Anthropic, OpenAI or Perplexity request format.
+- **A cut-off reply is named in the bundle.** When a classification fails because the reply hit the
+  token limit, the `all-slots-empty` entry in the debug bundle now says so and includes the finish
+  reason.
+
+### Verification
+
+- The tier parser, run on its own, returns the correct picks for a reply that has reasoning followed by
+  the four tier lines, and returns empty for a reply cut off mid-reasoning.
+- `node --check js/app.js`, `node tools/release-check.mjs`, `node tools/flow-check.mjs` and
+  `node tools/check-hostile-provider.mjs`.
+
+### Known limits
+
+- No request was sent to Cohere to test this change. If a 4000-token reply still has no tier lines,
+  the model is ignoring the required format and needs a different asking model.
+
+### Files touched
+
+`js/app.js`, the backlog file (v387 to v388) and the version stamps.
+
+### Rollback
+
+Revert the release commit.
+
 ## v3.63.623 — ChatGPT requests no longer fail once before succeeding
 
 **Released:** 2026-12-17

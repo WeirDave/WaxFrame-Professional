@@ -54,7 +54,7 @@ if (typeof window !== 'undefined') {
 
 // ============================================================
 //  WaxFrame — app.js
-// Build: 20261217-001
+// Build: 20261217-002
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -1358,7 +1358,7 @@ let _lineNumDebounce = null;
 
 // ── VERSION ──
 // APP_VERSION lives in version.js — loaded before app.js on every page.
-const BUILD = '20261217-001';         // build stamp — update each session
+const BUILD = '20261217-002';         // build stamp — update each session
 
 // v3.63.61 / v3.63.320 — Central round-completion hook. Originally added
 // (v3.63.61) as forensic instrumentation for a round-counter bug where
@@ -10317,6 +10317,15 @@ function _recordTierError(provider, stage, detail) {
   console.warn(`[tiers:${provider}] ${stage} failed:`, detail);
 }
 
+// Output budget for the tier-classification request. The answer itself is
+// four short slot lines plus four WHY lines (well under 400 tokens), but
+// reasoning-style models (Cohere command-a-plus is the observed case) write
+// their deliberation into the reply text before the slots. At 400 tokens the
+// reply was cut off mid-deliberation, the parser found no slot lines, and the
+// provider was left with no tier picks. The parser reads the LAST match for
+// each slot, so a longer reply that ends with the real answer parses cleanly.
+const _TIER_CLASSIFY_BUDGET = 4000;
+
 // Core tier-classification call for one provider. Returns
 // { cheap, balanced, thinker, fast, why, cached, modelSource }
 // or null on failure.
@@ -10461,7 +10470,7 @@ async function classifyTiersForProvider(provider, opts) {
     if (askerFormat === 'anthropic') {
       url = askerCfg.endpoint;
       headers = { 'Content-Type': 'application/json', 'x-api-key': askerCfg._key, 'anthropic-version': '2023-06-01' };
-      body = JSON.stringify({ model: askerModel, max_tokens: 400, messages: [{ role: 'user', content: askerPrompt }] });
+      body = JSON.stringify({ model: askerModel, max_tokens: _TIER_CLASSIFY_BUDGET, messages: [{ role: 'user', content: askerPrompt }] });
     } else if (askerFormat === 'google') {
       url = `https://generativelanguage.googleapis.com/v1beta/models/${askerModel}:generateContent`;
       headers = { 'Content-Type': 'application/json', 'x-goog-api-key': askerCfg._key };
@@ -10471,7 +10480,7 @@ async function classifyTiersForProvider(provider, opts) {
       url = askerCfg.endpoint;
       headers = { 'Content-Type': 'application/json' };
       if (askerCfg._key) headers['Authorization'] = `Bearer ${askerCfg._key}`;
-      body = window.WFProviderCatalog.agentSimpleBody(askerModel, askerPrompt, 400);
+      body = window.WFProviderCatalog.agentSimpleBody(askerModel, askerPrompt, _TIER_CLASSIFY_BUDGET);
     } else {
       url = askerCfg.endpoint;
       headers = { 'Content-Type': 'application/json' };
@@ -10487,7 +10496,7 @@ async function classifyTiersForProvider(provider, opts) {
       // models reject max_tokens and require max_completion_tokens.
       body = JSON.stringify(Object.assign(
         { model: askerModel, messages: [{ role: 'user', content: askerPrompt }] },
-        { [window.WFProviderCatalog.budgetKeyFor(askerModel, url)]: 400 }));
+        { [window.WFProviderCatalog.budgetKeyFor(askerModel, url)]: _TIER_CLASSIFY_BUDGET }));
     }
     // v3.63.333 — Single backoff retry on 429. classifyTiersForAllKeyed
     // fans out to every keyed provider in parallel; per-minute quotas
@@ -10528,7 +10537,9 @@ async function classifyTiersForProvider(provider, opts) {
     // sign the model ignored the response format. Still cache the empty
     // result so we have a paper trail; the bundle will show it.
     if (!parsed.cheap && !parsed.balanced && !parsed.thinker && !parsed.fast) {
-      _recordTierError(provider, 'all-slots-empty', `Parser ran but every slot resolved to NONE — model may have ignored the response format. Raw: ${text.slice(0, 300)}`);
+      const _finish = data && data.choices && data.choices[0] && data.choices[0].finish_reason;
+      const _cutOff = (_finish === 'length' || _finish === 'max_tokens') ? ` Reply was cut off at the ${_TIER_CLASSIFY_BUDGET}-token budget (finish_reason: ${_finish}).` : '';
+      _recordTierError(provider, 'all-slots-empty', `Parser ran but every slot resolved to NONE — model may have ignored the response format.${_cutOff} Raw: ${text.slice(0, 300)}`);
     }
     setCachedTiers(provider, {
       cheap:    parsed.cheap,
@@ -14026,8 +14037,8 @@ async function extractPDF(file, options = {}) {
     // of extractPDF doesn't care which one is live.
     const isFile = (location.protocol === 'file:');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = isFile
-      ? './lib/pdf.worker.min.js?v=3.63.623'    // 3.x UMD classic-script worker
-      : './lib/pdf.worker.min.mjs?v=3.63.623';  // 6.x ESM module worker
+      ? './lib/pdf.worker.min.js?v=3.63.624'    // 3.x UMD classic-script worker
+      : './lib/pdf.worker.min.mjs?v=3.63.624';  // 6.x ESM module worker
     window._pdfjsWorkerSet = true;
   }
 

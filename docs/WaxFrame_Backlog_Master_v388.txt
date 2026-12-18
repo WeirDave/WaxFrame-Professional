@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v387
+WaxFrame Backlog Master v388
 2026-12-17
 
 ABOUT THIS DOCUMENT
@@ -25,6 +25,13 @@ ships.
 
 
 
+
+v388 — TIER CLASSIFICATION REPLY BUDGET RAISED FROM 400 TO 4000 TOKENS (v3.63.624).
+
+Shipped: _TIER_CLASSIFY_BUDGET in js/app.js. Cohere command-a-plus writes its reasoning into the reply
+before the slot lines, so a 400-token cap cut the reply off and every slot parsed empty. The
+all-slots-empty error now names a length cut-off when the response reports one. Open: not yet run
+against live Cohere; if a 4000-token reply still has no slot lines, ask Cohere with a different model.
 
 v387 — OPENAI REQUESTS STATE max_completion_tokens FROM THE FIRST SEND (v3.63.623).
 
