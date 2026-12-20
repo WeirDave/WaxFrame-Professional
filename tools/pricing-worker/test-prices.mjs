@@ -44,6 +44,7 @@ const PAGES = {
   anthropic: fx('anthropic-pricing.txt'),
   gemini: fx('gemini-pricing.txt'),
   geminiMd: fx('gemini-pricing-markdoc.md'),
+  geminiTables: fx('gemini-pricing-tables.md'),
   cohereRPlus: fx('cohere-command-r-plus.txt'),
   cohereR7b: fx('cohere-command-r7b.txt'),
   cohereAPlus: fx('cohere-command-a-plus.txt')
@@ -315,6 +316,21 @@ assert(!parseGemini(PAGES.gemini, 'gemini-3.1-pro-preview', 'free', NOW).ok, 'a 
   assert(!parseGemini(M, 'gemini-3.1-pro-preview', 'free', T).ok, 'Markdoc page: a model with no free tier is not read as free');
   assert(!parseGemini(M, 'gemini-3.5-flash', 'paid', T).ok, 'Markdoc page: an id not on the page is not listed');
   assert(PRICE_SOURCES['gemini-paid'].url === PRICE_SOURCES['gemini-free'].url && /pricing\.md$/.test(PRICE_SOURCES['gemini-paid'].url), 'Gemini rows read the Markdown form of the page');
+}
+{
+  // 2026-12-20: the Markdoc tags were replaced by plain Markdown with HTML tables, and all
+  // eight Gemini rows reported "not listed" in one run.
+  const M = PAGES.geminiTables, T = new Date('2026-12-20T12:00:00Z');
+  const read = (id, tier) => parseGemini(M, id, tier, T);
+  assertEqual(px(read('gemini-4-carbon', 'paid')), [4, 20], 'table page: gemini-4-carbon paid reads $4 / $20');
+  assertEqual(px(read('gemini-3.8-flash', 'paid')), [0.75, 3.75], 'table page: gemini-3.8-flash paid reads $0.75 / $3.75');
+  assert(/2027-01-01/.test(read('gemini-3.8-flash', 'paid').note), 'table page: the dated price change is announced');
+  assertEqual(px(read('gemini-3.6-flash', 'paid')), [0.75, 3.75], 'table page: gemini-3.6-flash paid');
+  assertEqual(px(read('gemini-3.1-flash-lite', 'paid')), [0.25, 1.5], 'table page: gemini-3.1-flash-lite paid');
+  assertEqual(px(read('gemini-3.1-pro-preview', 'paid')), [2, 12], 'table page: "<= 200k" is read as text, not as a tag');
+  assertEqual(px(read('gemini-3.8-flash', 'free')), [0, 0], 'table page: free tier reads 0 / 0');
+  assert(!read('gemini-4-carbon', 'free').ok, 'table page: a model with no free tier is not read as free');
+  assert(!read('gemini-3.5-flash', 'paid').ok, 'table page: an id not on the page is not listed');
 }
 {
   // 2026-12: a deprecated model's section has no "Try it in Google AI Studio" button, and the

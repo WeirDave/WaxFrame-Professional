@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — pricing Worker: price parsers
-//  Build: 20261217-002
+//  Build: 20261220-001
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -350,12 +350,21 @@ function geminiCell(cell, now) {
 //   {% left-column %} *[`gemini-3.8-flash`](/docs/models/gemini-3.8-flash)* {% /left-column %}
 //   {% button href="..." %} Try it in Google AI Studio {% /button %}
 //   {% tab title="Standard" %} {% table %} * Feature * Free Tier * Paid Tier ... * Input price * Free of charge * $0.75 ...
+// Since 2026-12 the same URL serves plain Markdown with HTML tables instead:
+//   ## Gemini 3.8 Flash {#gemini-3.8-flash}
+//   *[`gemini-3.8-flash`](/docs/models/gemini-3.8-flash)*
+//   Standard
+//   <table> ... <th> Input price </th> <th> Free of charge </th> <th> $0.75 ... </th> ... </table>
+// Both forms are read. Only real tags are dropped: "prompts <= 200k tokens" is text.
 // Flattened to the same plain text the HTML page gave: tags dropped (a tab title is kept as text,
 // since "Standard" and "Batch" mark the panels), links reduced to their text, list and rule marks removed.
 function markdocToText(md) {
   return String(md || '')
     .replace(/\{%\s*tab\s+title="([^"]*)"\s*%\}/g, ' $1 ')
     .replace(/\{%[\s\S]*?%\}/g, ' ')
+    .replace(/\{#[^}\n]*\}/g, ' ')
+    .replace(/<\/?[a-z][^>]*>/gi, ' ')
+    .replace(/^[ \t]*>[ \t]?/gm, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[`*]/g, ' ')
     .replace(/\\\\/g, ' ')
@@ -389,7 +398,8 @@ function htmlSection(t, modelId) {
 }
 
 export function parseGemini(html, modelId, tier, now) {
-  const markdoc = /\{%\s*(?:button|table|tab)\b/.test(String(html || ''));
+  const source = String(html || '');
+  const markdoc = /\{%\s*(?:button|table|tab)\b/.test(source) || /^## [^\n]*\{#[\w.\-]+\}\s*$/m.test(source);
   const t = markdoc ? markdocToText(html) : htmlToText(html);
   if (t.length < MIN_PAGE_TEXT) return shapeChanged('the Gemini pricing page');
   const md = markdoc ? markdocSection(html, modelId) : null;

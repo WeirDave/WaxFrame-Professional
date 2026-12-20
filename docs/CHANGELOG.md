@@ -1,5 +1,35 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.625 — Gemini prices are read again
+
+**Released:** 2026-12-20
+**Build:** 20261220-001
+
+### What changed
+
+**Pricing service**
+
+- **Gemini prices are checked again.** Google changed the format of its pricing page, so the 2026-12-20
+  refresh reported all eight Gemini rows as "not listed" and kept the last verified prices. The new
+  format, plain Markdown with HTML tables, is now read. No Gemini price changed.
+
+### Verification
+
+- The parser was run against the pricing page as served on 2026-12-20: every tracked Gemini row reads
+  and matches the pricing data.
+- New fixture `gemini-pricing-tables.md` with tests in `test-prices.mjs`.
+- `test-prices.mjs`, `test-refresh-logic.mjs`, `test-roster.mjs`, `check-price-parsers-live.mjs` and
+  `node tools/release-check.mjs`.
+
+### Files touched
+
+`tools/pricing-worker/src/prices.js`, `tools/pricing-worker/test-prices.mjs`, the new fixture, the
+backlog file (v388 to v389) and the version stamps.
+
+### Rollback
+
+Revert the release commit and redeploy the pricing Worker.
+
 ## v3.63.624 — Cohere model tiers are picked again
 
 **Released:** 2026-12-17

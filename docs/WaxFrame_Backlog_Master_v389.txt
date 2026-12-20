@@ -1,5 +1,5 @@
-WaxFrame Backlog Master v388
-2026-12-17
+WaxFrame Backlog Master v389
+2026-12-20
 
 ABOUT THIS DOCUMENT
 ────────────────────────────────────────────────────────────
@@ -25,6 +25,14 @@ ships.
 
 
 
+
+v389 — GEMINI PRICE PARSER READS GOOGLE'S NEW PAGE FORMAT (v3.63.625).
+
+Shipped: aistudio.google.com/docs/pricing.md is now plain Markdown with HTML tables and {#id}
+headings, and parseGemini reads it. Open: the 2026-12-20 roster check listed gemini-helium,
+gemini-4-helium, mistral-5-nano, mistral-5-flash and their mistral-5-0 ids as new and untracked;
+none has been added. Page prices on that date: gemini-helium $1.50/$7.50 (free tier too),
+mistral-5-nano $0.105/$0.30, mistral-5-flash $0.21/$0.60 (both public preview).
 
 v388 — TIER CLASSIFICATION REPLY BUDGET RAISED FROM 400 TO 4000 TOKENS (v3.63.624).
 
