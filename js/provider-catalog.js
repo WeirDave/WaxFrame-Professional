@@ -1,6 +1,6 @@
 // ============================================================
 //  WaxFrame — provider-catalog.js
-// Build: 20261220-001
+// Build: 20261220-002
 // ============================================================
 // One data record per AI provider, plus the small set of dispatchers that
 // turn that record into a working API_CONFIGS entry, model-list filter, and
@@ -734,7 +734,8 @@
       // (requests route to Carbon from 2026-12-15; same price). Paid tier only. The
       // DEFAULT stays gemini-3.8-flash on purpose: defaults here are chosen by a
       // Builder smoke test, and none has been run on Carbon.
-      fallback: ['gemini-3.8-flash', 'gemini-4-carbon', 'gemini-3.6-flash', 'gemini-3.1-pro-preview', 'gemini-3.1-flash-lite']
+      // v3.63.626 — gemini-helium added (free and paid tiers). Not the default, for the same reason.
+      fallback: ['gemini-3.8-flash', 'gemini-helium', 'gemini-4-carbon', 'gemini-3.6-flash', 'gemini-3.1-pro-preview', 'gemini-3.1-flash-lite']
     },
     {
       id: 'grok', label: 'xAI (Grok)',
@@ -793,7 +794,8 @@
       // Large 4 reasons at "high" by default and used 33-72% of the 32,768 output
       // allowance on short documents (about 130-270 s as Builder); v3.63.604 adds a
       // card that says so when a longer document uses all of it.
-      fallback: ['mistral-large-latest', 'mistral-large-4-0', 'mistral-small-latest', 'ministral-8b-latest']
+      // v3.63.626 — mistral-5-flash and mistral-5-nano added (public preview).
+      fallback: ['mistral-large-latest', 'mistral-large-4-0', 'mistral-5-flash', 'mistral-5-nano', 'mistral-small-latest', 'ministral-8b-latest']
     },
     {
       id: 'deepseek', label: 'DeepSeek',

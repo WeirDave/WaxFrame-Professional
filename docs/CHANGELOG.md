@@ -1,5 +1,40 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.626 — Gemini Helium, Mistral 5 Flash and Mistral 5 Nano added
+
+**Released:** 2026-12-20
+**Build:** 20261220-002
+
+### What changed
+
+**Model lists and pricing**
+
+- **Gemini Helium (`gemini-helium`) is in the Google (Gemini) model list.** $1.50 input and $7.50 output
+  per million tokens on the paid tier; also offered on the free tier.
+- **Mistral 5 Flash (`mistral-5-flash`) and Mistral 5 Nano (`mistral-5-nano`) are in the Mistral model
+  list.** Mistral 5 Flash is $0.21 / $0.60 and Mistral 5 Nano $0.105 / $0.30 per million tokens. Both
+  are public previews.
+- **The default models are unchanged:** Gemini 3.8 Flash and `mistral-large-latest`.
+
+### Verification
+
+- Prices read by the pricing service's own parsers from Google's and Mistral's pricing pages on
+  2026-12-20.
+- `check-pricing-coverage.mjs`, `check-price-parsers-live.mjs` and `node tools/release-check.mjs`.
+
+### Known limits
+
+- No request has been sent to any of the three models from WaxFrame.
+
+### Files touched
+
+`js/provider-catalog.js`, `tools/pricing-worker/data/pricing-seed.json`, the generated fallback in
+`js/pricing-renderer.js`, `tools/pricing-worker/test-roster.mjs`, the backlog file (v389 to v390) and the version stamps.
+
+### Rollback
+
+Revert the release commit and push the previous pricing seed to the pricing service.
+
 ## v3.63.625 — Gemini prices are read again
 
 **Released:** 2026-12-20
