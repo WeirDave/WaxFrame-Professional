@@ -54,7 +54,7 @@ if (typeof window !== 'undefined') {
 
 // ============================================================
 //  WaxFrame — app.js
-// Build: 20261220-002
+// Build: 20261228-001
 //  Author: WeirDave (R David Paine III) | License: AGPL-3.0
 //  GitHub: github.com/WeirDave/WaxFrame-Professional
 //
@@ -1358,7 +1358,7 @@ let _lineNumDebounce = null;
 
 // ── VERSION ──
 // APP_VERSION lives in version.js — loaded before app.js on every page.
-const BUILD = '20261220-002';         // build stamp — update each session
+const BUILD = '20261228-001';         // build stamp — update each session
 
 // v3.63.61 / v3.63.320 — Central round-completion hook. Originally added
 // (v3.63.61) as forensic instrumentation for a round-counter bug where
@@ -3262,9 +3262,9 @@ async function submitSettingsLicenseKey() {
 // but the stored value no longer gives the password away to a guessing run.
 // Rotate it with: node tools/make-dev-password-hash.mjs
 const DEV_PW_KDF = {
-  salt:       '2393f2025c24047770f4f101e3054300',
+  salt:       'e2be6ffe91425b7350c19e9f2e49b211',
   iterations: 600000,
-  hash:       'b200b60d991c8f4e285cbfd430b0d03b843c3bd23b96cab3f4517fc0ee1197d2'
+  hash:       '757434e4aa00c05c3a012e071c231d52a4c55712629aeb047b96e6b6588fc33a'
 };
 
 function _devHexToBytes(hex) {
@@ -14037,8 +14037,8 @@ async function extractPDF(file, options = {}) {
     // of extractPDF doesn't care which one is live.
     const isFile = (location.protocol === 'file:');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = isFile
-      ? './lib/pdf.worker.min.js?v=3.63.626'    // 3.x UMD classic-script worker
-      : './lib/pdf.worker.min.mjs?v=3.63.626';  // 6.x ESM module worker
+      ? './lib/pdf.worker.min.js?v=3.63.627'    // 3.x UMD classic-script worker
+      : './lib/pdf.worker.min.mjs?v=3.63.627';  // 6.x ESM module worker
     window._pdfjsWorkerSet = true;
   }
 

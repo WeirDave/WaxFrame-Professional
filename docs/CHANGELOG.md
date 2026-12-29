@@ -1,5 +1,29 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.627 — The dev-mode password is new
+
+**Released:** 2026-12-28
+**Build:** 20261228-001
+
+### What changed
+
+**Dev mode**
+
+- **Dev mode opens with a new password.** The previous one no longer unlocks it. A browser in which dev
+  mode is already on stays unlocked until dev mode is exited.
+
+### Verification
+
+- `node tools/release-check.mjs`.
+
+### Files touched
+
+`js/app.js` (`DEV_PW_KDF`), the backlog file (v390 to v391) and the version stamps.
+
+### Rollback
+
+Revert the release commit. The previous dev password then works again. No stored data changes.
+
 ## v3.63.626 — Gemini Helium, Mistral 5 Flash and Mistral 5 Nano added
 
 **Released:** 2026-12-20
