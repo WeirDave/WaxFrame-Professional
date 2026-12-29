@@ -7,6 +7,12 @@
 # a file:// page has no way to execute a local script, by design (see
 # js/update-check.js, which only ever shows instructions pointing here).
 #
+# Start-WaxFrame.cmd runs this same script with -Start: install a newer
+# release if there is one, then open WaxFrame, without stopping for a key
+# press. In that mode a problem never keeps WaxFrame from opening -- the
+# installed version opens instead. The one exception is a folder swap whose
+# rollback did not finish, where the window stays open with the instructions.
+#
 # What this does: checks GitHub for a newer release, downloads it, checks
 # the download is structurally sound, and swaps it in -- keeping your
 # current install as a dated backup folder next to this one. If anything
@@ -36,13 +42,16 @@
 #   - No running-process coordination. A file:// page isn't a process to
 #     wait on or restart -- "relaunch" just means reopening index.html.
 #
-# Build: 20261228-001
+# Build: 20261228-002
 
 [CmdletBinding()]
 param(
   # -1 = ask (the default). 0 or more = keep that many of the most recent
   # backup folders and remove the rest, without prompting.
-  [int]$KeepBackups = -1
+  [int]$KeepBackups = -1,
+
+  # Launcher mode (Start-WaxFrame.cmd): update if possible, then open WaxFrame.
+  [switch]$Start
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,6 +61,21 @@ function Write-Step($msg) { Write-Host $msg -ForegroundColor Cyan }
 function Write-Ok($msg)   { Write-Host $msg -ForegroundColor Green }
 function Write-Err($msg)  { Write-Host $msg -ForegroundColor Red }
 function Write-Warn($msg) { Write-Host $msg -ForegroundColor Yellow }
+
+function Open-WaxFrame { Start-Process (Join-Path $scriptDir 'index.html') }
+
+# Every early end of the script goes through here. -Hold keeps the window open
+# in launcher mode too, for the cases where there is nothing safe to open.
+function Exit-Updater([int]$Code, [switch]$Hold) {
+  if ($Start -and -not $Hold) {
+    Write-Step 'Opening WaxFrame...'
+    Open-WaxFrame
+    if ($Code -ne 0) { Start-Sleep -Seconds 4 }  # long enough to read why
+    exit 0
+  }
+  Read-Host 'Press Enter to close' | Out-Null
+  exit $Code
+}
 
 function Compare-WfVersion($a, $b) {
   $pa = ($a -replace '^v', '') -split '\.' | ForEach-Object { [int]($_ -as [int]) }
@@ -177,14 +201,12 @@ function Test-WfReleaseTree($root, $expectedVersion) {
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not (Test-Path (Join-Path $scriptDir 'index.html'))) {
   Write-Err "This script must run from inside a WaxFrame install folder (index.html not found next to it)."
-  Read-Host "Press Enter to close"
-  exit 1
+  Exit-Updater 1 -Hold
 }
 $currentVersion = Get-WfVersion $scriptDir
 if (-not $currentVersion) {
   Write-Err "Could not read the current version from js\version.js."
-  Read-Host "Press Enter to close"
-  exit 1
+  Exit-Updater 1
 }
 Write-Step "WaxFrame Professional updater -- currently v$currentVersion"
 
@@ -199,23 +221,21 @@ Set-Location -LiteralPath $env:TEMP
 Write-Step "Checking for updates..."
 try {
   $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" `
-    -Headers @{ Accept = 'application/vnd.github+json' } -UseBasicParsing
+    -Headers @{ Accept = 'application/vnd.github+json' } -UseBasicParsing `
+    -TimeoutSec $(if ($Start) { 8 } else { 60 })
 } catch {
   Write-Err "Could not reach GitHub to check for updates: $($_.Exception.Message)"
-  Read-Host "Press Enter to close"
-  exit 1
+  Exit-Updater 1
 }
 $latestTag = [string]$release.tag_name
 $latestVersion = $latestTag -replace '^v', ''
 if ($latestTag -notmatch '^v[0-9]+(?:\.[0-9]+)+$') {
   Write-Err "GitHub returned an unexpected release tag: $latestTag"
-  Read-Host "Press Enter to close"
-  exit 1
+  Exit-Updater 1
 }
 if ((Compare-WfVersion $latestVersion $currentVersion) -le 0) {
   Write-Ok "Already up to date (v$currentVersion)."
-  Read-Host "Press Enter to close"
-  exit 0
+  Exit-Updater 0
 }
 Write-Ok "v$latestVersion is available (you have v$currentVersion)."
 
@@ -257,6 +277,32 @@ function Get-WfDirtyTrackedPaths {
   return $dirty
 }
 
+# Launcher mode treats a git copy more carefully than a deliberate update does,
+# because it runs every time WaxFrame is opened: it only moves 'main' (by
+# fast-forward, so the folder stays on its branch) or an installed release tag,
+# and it never falls back to the ZIP path, which would swap out the .git folder.
+if ($Start -and (Test-Path (Join-Path $scriptDir '.git'))) {
+  try {
+    if (-not (Test-WfGit)) { throw 'git was not found.' }
+    $env:GIT_TERMINAL_PROMPT = '0'
+    $branch = (Invoke-WfGit -Arguments @('rev-parse', '--abbrev-ref', 'HEAD') | Out-String).Trim()
+    if ($branch -ne 'HEAD' -and $branch -ne 'main') { throw "this folder is on the branch '$branch'." }
+    if (@(Get-WfDirtyTrackedPaths).Count -gt 0) { throw 'this folder has edited files.' }
+    Write-Step 'Updating with git...'
+    Invoke-WfGit -Arguments @('-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=15', 'fetch', '--tags', 'origin') | Out-Null
+    if ($branch -eq 'main') {
+      Invoke-WfGit -Arguments @('merge', '--ff-only', $latestTag) | Out-Null
+    } else {
+      Invoke-WfGit -Arguments @('-c', 'advice.detachedHead=false', 'checkout', $latestTag) | Out-Null
+    }
+    Write-Ok "Updated to v$(Get-WfVersion $scriptDir)."
+  } catch {
+    Write-Warn "Not updated: $($_.Exception.Message)"
+    Exit-Updater 1
+  }
+  Exit-Updater 0
+}
+
 if ((Test-Path (Join-Path $scriptDir '.git')) -and (Test-WfGit)) {
   Write-Step 'This copy is a git checkout -- updating with git.'
   try {
@@ -272,14 +318,12 @@ if ((Test-Path (Join-Path $scriptDir '.git')) -and (Test-WfGit)) {
     if ($onBranch -and ($ahead -gt 0 -or $dirty.Count -gt 0)) {
       Write-Err 'This checkout has local work -- unpushed commits or edited files.'
       Write-Err 'Updating would check a release tag out over it. Use git directly.'
-      Read-Host 'Press Enter to close'
-      exit 1
+      Exit-Updater 1
     }
     if ($dirty.Count -gt 0) {
       Write-Err "These tracked files have local edits: $($dirty -join ', ')"
       Write-Err 'Revert or move them, then run this again.'
-      Read-Host 'Press Enter to close'
-      exit 1
+      Exit-Updater 1
     }
 
     Write-Step 'Fetching from GitHub...'
@@ -291,9 +335,8 @@ if ((Test-Path (Join-Path $scriptDir '.git')) -and (Test-WfGit)) {
     Write-Ok "Updated to v$installedVersion. Nothing was downloaded or replaced --"
     Write-Ok "your previous version is still in git if you ever need it back."
     Write-Step 'Reopening WaxFrame...'
-    Start-Process (Join-Path $scriptDir 'index.html')
-    Read-Host 'Press Enter to close'
-    exit 0
+    Open-WaxFrame
+    Exit-Updater 0
   } catch {
     Write-Warn "Git update didn't complete: $($_.Exception.Message)"
     Write-Warn 'Falling back to the download method.'
@@ -324,6 +367,7 @@ function Remove-Staging {
   if (Test-Path $staging) { Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue }
   if (Test-Path -LiteralPath $extractPath) { Remove-Item -LiteralPath $extractPath -Recurse -Force -ErrorAction SilentlyContinue }
 }
+$rollbackFailed = $false
 $swapNote = 'Nothing was left half-installed -- your previous copy is intact.'
 
 try {
@@ -371,10 +415,21 @@ try {
   $backupLeaf = "$folderName.previous-$currentVersion-$timestamp"
   $backupPath = Join-Path $parent $backupLeaf
 
-  try {
-    Rename-Item -LiteralPath $scriptDir -NewName $backupLeaf -ErrorAction Stop
-  } catch {
-    throw "The WaxFrame folder is in use by another program. Close any File Explorer windows, terminals or editors open inside it, then run this again. ($($_.Exception.Message))"
+  # Antivirus, search indexing and sync tools hold a folder for a moment at a
+  # time, so a refused rename is tried again for a few seconds before giving up.
+  $renameError = $null
+  for ($try = 1; $try -le 6; $try++) {
+    try {
+      Rename-Item -LiteralPath $scriptDir -NewName $backupLeaf -ErrorAction Stop
+      $renameError = $null
+      break
+    } catch {
+      $renameError = $_.Exception.Message
+      if ($try -lt 6) { Start-Sleep -Seconds 1 }
+    }
+  }
+  if ($renameError) {
+    throw "The WaxFrame folder is in use by another program. Close any File Explorer windows, terminals or editors open inside it, then run this again. ($renameError)"
   }
   try {
     Move-Item -LiteralPath $extractedRoot -Destination $scriptDir -ErrorAction Stop
@@ -393,6 +448,7 @@ try {
       }
     }
     if (-not (Test-Path -LiteralPath (Join-Path $scriptDir 'index.html')) -or (Test-Path -LiteralPath $backupPath)) {
+      $rollbackFailed = $true
       $swapNote = "The automatic rollback did not finish. Your previous copy is at: $backupPath -- rename it back to '$folderName' (delete any partial '$folderName' folder first)."
     }
     throw $moveError
@@ -403,13 +459,12 @@ try {
 
   # ---- 9. Relaunch ---------------------------------------------------------------
   Write-Step "Reopening WaxFrame..."
-  Start-Process (Join-Path $scriptDir 'index.html')
+  Open-WaxFrame
 
 } catch {
   Write-Err "Update failed: $($_.Exception.Message)"
   Write-Err $swapNote
-  Read-Host "Press Enter to close"
-  exit 1
+  Exit-Updater 1 -Hold:$rollbackFailed
 } finally {
   Remove-Staging
 }
@@ -432,7 +487,10 @@ try {
   $keep = $KeepBackups
   if ($keep -lt 0 -and $env:WAXFRAME_KEEP_BACKUPS -match '^\d+$') { $keep = [int]$env:WAXFRAME_KEEP_BACKUPS }
 
-  if ($backups.Count -ge 2 -and $keep -lt 0) {
+  # Launcher mode asks only once a pile has built up, and WaxFrame is already
+  # open by then. Nothing is ever removed without an answer or a set limit.
+  $askFrom = if ($Start) { 5 } else { 2 }
+  if ($backups.Count -ge $askFrom -and $keep -lt 0) {
     $bytes = ($backups | ForEach-Object {
       (Get-ChildItem -LiteralPath $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
     } | Measure-Object -Sum).Sum
@@ -455,4 +513,4 @@ try {
   Write-Warn 'The update itself succeeded. Any remaining backup folders can be deleted by hand.'
 }
 
-Read-Host "Press Enter to close"
+if (-not $Start) { Read-Host 'Press Enter to close' | Out-Null }

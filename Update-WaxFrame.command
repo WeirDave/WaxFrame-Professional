@@ -12,6 +12,12 @@
 # has no way to execute a local script, by design (see js/update-check.js,
 # which only ever shows instructions pointing here).
 #
+# Start-WaxFrame.command runs this same script with --start: install a newer
+# release if there is one, then open WaxFrame, without stopping for a key
+# press. In that mode a problem never keeps WaxFrame from opening -- the
+# installed version opens instead. The one exception is a folder swap whose
+# rollback did not finish, where the window stays open with the instructions.
+#
 # What this does: checks GitHub for a newer release, downloads it, checks
 # the download is structurally sound, and swaps it in -- keeping your
 # current install as a dated backup folder next to this one. If anything
@@ -41,17 +47,43 @@
 #     matching this project's existing regex-over-parser approach
 #     (see tools/release-check.mjs's own design notes).
 #
-# Build: 20260915-003
+# Build: 20261228-002
 
 set -euo pipefail
 
 REPO="WeirDave/WaxFrame-Professional"
+
+START=0
+[ "${1:-}" = "--start" ] && START=1
 
 log_step() { printf '\033[36m%s\033[0m\n' "$1"; }
 log_ok()   { printf '\033[32m%s\033[0m\n' "$1"; }
 log_warn() { printf '\033[33m%s\033[0m\n' "$1"; }
 log_err()  { printf '\033[31m%s\033[0m\n' "$1" >&2; }
 pause()    { read -r -p "Press Enter to close" _ || true; }
+
+open_waxframe() {
+  if command -v open >/dev/null 2>&1; then
+    open "$SCRIPT_DIR/index.html" || true        # macOS
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$SCRIPT_DIR/index.html" || true    # Linux desktop
+  else
+    log_ok "Open $SCRIPT_DIR/index.html in your browser to continue."
+  fi
+}
+
+# Every early end of the script goes through here. $1 = exit code. "hold" as $2
+# keeps the window open in launcher mode too, for the cases where there is
+# nothing safe to open.
+finish() {
+  if [ "$START" -eq 1 ] && [ "${2:-}" != "hold" ]; then
+    log_step "Opening WaxFrame..."
+    open_waxframe
+    exit 0
+  fi
+  pause
+  exit "$1"
+}
 
 extract_json_field() {
   # $1 = json text, $2 = field name. Only handles simple "field":"value"
@@ -178,31 +210,33 @@ check_extracted_safe() {
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ ! -f "$SCRIPT_DIR/index.html" ]; then
   log_err "This script must run from inside a WaxFrame install folder (index.html not found next to it)."
-  pause; exit 1
+  finish 1 hold
 fi
-CURRENT_VERSION="$(get_wf_version "$SCRIPT_DIR")" || { log_err "Could not read the current version from js/version.js."; pause; exit 1; }
+CURRENT_VERSION="$(get_wf_version "$SCRIPT_DIR")" || { log_err "Could not read the current version from js/version.js."; finish 1; }
 log_step "WaxFrame Professional updater -- currently v$CURRENT_VERSION"
 
 # ---- 2. Check latest release --------------------------------------------------
 log_step "Checking for updates..."
-RELEASE_JSON="$(curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/latest")" || {
+CHECK_TIMEOUT=60
+[ "$START" -eq 1 ] && CHECK_TIMEOUT=8
+RELEASE_JSON="$(curl -fsSL --max-time "$CHECK_TIMEOUT" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/latest")" || {
   log_err "Could not reach GitHub to check for updates."
-  pause; exit 1
+  finish 1
 }
 LATEST_TAG="$(extract_json_field "$RELEASE_JSON" tag_name)"
 LATEST_VERSION="${LATEST_TAG#v}"
 if [ -z "$LATEST_TAG" ]; then
   log_err "Could not parse GitHub's response. Try again later, or download the latest release manually."
-  pause; exit 1
+  finish 1
 fi
 if ! printf '%s' "$LATEST_TAG" | grep -Eq '^v[0-9]+(\.[0-9]+)+$'; then
   log_err "GitHub returned an unexpected release tag: $LATEST_TAG"
-  pause; exit 1
+  finish 1
 fi
 
 if [ "$(cmp_version "$LATEST_VERSION" "$CURRENT_VERSION")" -le 0 ]; then
   log_ok "Already up to date (v$CURRENT_VERSION)."
-  pause; exit 0
+  finish 0
 fi
 log_ok "v$LATEST_VERSION is available (you have v$CURRENT_VERSION)."
 
@@ -226,6 +260,40 @@ dirty_tracked_paths() {
   done
 }
 
+# Launcher mode treats a git copy more carefully than a deliberate update does,
+# because it runs every time WaxFrame is opened: it only moves 'main' (by
+# fast-forward, so the folder stays on its branch) or an installed release tag,
+# and it never falls back to the ZIP path, which would swap out the .git folder.
+start_git_update() {
+  local branch
+  have_git || { log_warn "Not updated: git was not found."; return 1; }
+  export GIT_TERMINAL_PROMPT=0
+  branch="$(git -C "$SCRIPT_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null)" \
+    || { log_warn "Not updated: git could not read this folder."; return 1; }
+  if [ "$branch" != "HEAD" ] && [ "$branch" != "main" ]; then
+    log_warn "Not updated: this folder is on the branch '$branch'."; return 1
+  fi
+  if [ -n "$(dirty_tracked_paths)" ]; then
+    log_warn "Not updated: this folder has edited files."; return 1
+  fi
+  log_step "Updating with git..."
+  git -C "$SCRIPT_DIR" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch --tags origin >/dev/null 2>&1 \
+    || { log_warn "Not updated: the download from GitHub failed."; return 1; }
+  if [ "$branch" = "main" ]; then
+    git -C "$SCRIPT_DIR" merge --ff-only "$LATEST_TAG" >/dev/null 2>&1 \
+      || { log_warn "Not updated: 'main' could not be fast-forwarded."; return 1; }
+  else
+    git -C "$SCRIPT_DIR" -c advice.detachedHead=false checkout "$LATEST_TAG" >/dev/null 2>&1 \
+      || { log_warn "Not updated: $LATEST_TAG could not be checked out."; return 1; }
+  fi
+  log_ok "Updated to v$(get_wf_version "$SCRIPT_DIR")."
+}
+
+if [ "$START" -eq 1 ] && [ -e "$SCRIPT_DIR/.git" ]; then
+  start_git_update || true
+  finish 0
+fi
+
 if [ -d "$SCRIPT_DIR/.git" ] && have_git; then
   log_step "This copy is a git checkout -- updating with git."
   git_ok=1
@@ -242,12 +310,12 @@ if [ -d "$SCRIPT_DIR/.git" ] && have_git; then
      && { [ "$AHEAD" -gt 0 ] || [ -n "$DIRTY" ]; }; then
     log_err "This checkout has local work -- unpushed commits or edited files."
     log_err "Updating would check a release tag out over it. Use git directly."
-    pause; exit 1
+    finish 1
   fi
   if [ -n "$DIRTY" ]; then
     log_err "These tracked files have local edits: $(printf '%s' "$DIRTY" | tr '\n' ' ')"
     log_err "Revert or move them, then run this again."
-    pause; exit 1
+    finish 1
   fi
 
   log_step "Fetching from GitHub..."
@@ -262,14 +330,8 @@ if [ -d "$SCRIPT_DIR/.git" ] && have_git; then
     log_ok "Updated to v$INSTALLED. Nothing was downloaded or replaced --"
     log_ok "your previous version is still in git if you ever need it back."
     log_step "Reopening WaxFrame..."
-    if command -v open >/dev/null 2>&1; then
-      open "$SCRIPT_DIR/index.html"
-    elif command -v xdg-open >/dev/null 2>&1; then
-      xdg-open "$SCRIPT_DIR/index.html"
-    else
-      log_ok "Open $SCRIPT_DIR/index.html in your browser to continue."
-    fi
-    pause; exit 0
+    open_waxframe
+    finish 0
   fi
 
   log_err "Git update didn't complete. Falling back to the download method."
@@ -291,7 +353,7 @@ STAGING="$(mktemp -d "${TMPDIR:-/tmp}/WaxFrameUpdate.XXXXXX")"
 EXTRACT_PATH="$(mktemp -d "$PARENT_DIR/${FOLDER_NAME}.incoming.XXXXXX")" || {
   rm -rf "$STAGING"
   log_err "Could not create a staging folder next to the install folder -- aborting before any changes were made."
-  pause; exit 1
+  finish 1
 }
 cleanup() { rm -rf "$STAGING" "$EXTRACT_PATH"; }
 trap cleanup EXIT
@@ -302,14 +364,14 @@ CHECKSUM_PATH="$STAGING/download.sha256"
 log_step "Downloading v$LATEST_VERSION..."
 ASSET_NAME="WaxFrame-Professional-$LATEST_VERSION.zip"
 RELEASE_BASE_URL="https://github.com/$REPO/releases/download/$LATEST_TAG"
-curl -fsSL -o "$ZIP_PATH" "$RELEASE_BASE_URL/$ASSET_NAME" || { log_err "Release ZIP download failed."; pause; exit 1; }
-curl -fsSL -o "$CHECKSUM_PATH" "$RELEASE_BASE_URL/$ASSET_NAME.sha256" || { log_err "Release checksum download failed."; pause; exit 1; }
+curl -fsSL -o "$ZIP_PATH" "$RELEASE_BASE_URL/$ASSET_NAME" || { log_err "Release ZIP download failed."; finish 1; }
+curl -fsSL -o "$CHECKSUM_PATH" "$RELEASE_BASE_URL/$ASSET_NAME.sha256" || { log_err "Release checksum download failed."; finish 1; }
 
 log_step "Verifying SHA-256..."
 EXPECTED_HASH="$(awk 'NR==1 && $1 ~ /^[0-9A-Fa-f]{64}$/ { print tolower($1) }' "$CHECKSUM_PATH")"
 if [ -z "$EXPECTED_HASH" ]; then
   log_err "Release checksum manifest is malformed."
-  pause; exit 1
+  finish 1
 fi
 if command -v sha256sum >/dev/null 2>&1; then
   ACTUAL_HASH="$(sha256sum "$ZIP_PATH" | awk '{print tolower($1)}')"
@@ -317,21 +379,21 @@ elif command -v shasum >/dev/null 2>&1; then
   ACTUAL_HASH="$(shasum -a 256 "$ZIP_PATH" | awk '{print tolower($1)}')"
 else
   log_err "No SHA-256 tool found (need sha256sum or shasum)."
-  pause; exit 1
+  finish 1
 fi
 if [ "$ACTUAL_HASH" != "$EXPECTED_HASH" ]; then
   log_err "Release SHA-256 mismatch -- expected $EXPECTED_HASH, got $ACTUAL_HASH"
-  pause; exit 1
+  finish 1
 fi
 log_ok "SHA-256 verified: $ACTUAL_HASH"
-confirm_attestation "$ZIP_PATH" "$ASSET_NAME" "$ACTUAL_HASH" || { pause; exit 1; }
+confirm_attestation "$ZIP_PATH" "$ASSET_NAME" "$ACTUAL_HASH" || { finish 1; }
 
 # ---- 4/5. Extract + handle GitHub's wrapper folder --------------------------
 log_step "Extracting..."
-check_zip_entries "$ZIP_PATH" || { pause; exit 1; }
+check_zip_entries "$ZIP_PATH" || { finish 1; }
 if ! unzip -q "$ZIP_PATH" -d "$EXTRACT_PATH"; then
   log_err "Release ZIP could not be extracted."
-  pause; exit 1
+  finish 1
 fi
 
 CHILD_COUNT=0
@@ -343,14 +405,14 @@ for d in "$EXTRACT_PATH"/*/; do
 done
 if [ "$CHILD_COUNT" -ne 1 ]; then
   log_err "Unexpected archive layout: expected exactly one top-level folder, found $CHILD_COUNT."
-  pause; exit 1
+  finish 1
 fi
-check_extracted_safe "$EXTRACTED_ROOT" "$EXTRACT_PATH" || { pause; exit 1; }
+check_extracted_safe "$EXTRACTED_ROOT" "$EXTRACT_PATH" || { finish 1; }
 
 # ---- 6/7. Validate the already checksum-verified tree structurally ----------
 log_step "Verifying..."
 if ! VERIFIED_VERSION="$(validate_release_tree "$EXTRACTED_ROOT" "$LATEST_VERSION")"; then
-  pause; exit 1
+  finish 1
 fi
 log_ok "Verified: v$VERIFIED_VERSION, all required files present."
 
@@ -361,7 +423,7 @@ BACKUP_PATH="$PARENT_DIR/${FOLDER_NAME}.previous-${CURRENT_VERSION}-${TIMESTAMP}
 
 if ! mv "$SCRIPT_DIR" "$BACKUP_PATH"; then
   log_err "Could not rename the current install folder -- aborting before any changes were made."
-  pause; exit 1
+  finish 1
 fi
 
 if mv "$EXTRACTED_ROOT" "$SCRIPT_DIR"; then
@@ -382,18 +444,23 @@ else
     log_err "Update failed and the automatic rollback did not finish."
     log_err "Your previous copy is at: $BACKUP_PATH"
     log_err "Delete any partial '$FOLDER_NAME' folder, then rename that copy back to '$FOLDER_NAME'."
+    finish 1 hold
   fi
-  pause; exit 1
+  finish 1
 fi
 
-# ---- 8b. Optional backup pruning ---------------------------------------------
+# ---- 9. Relaunch ---------------------------------------------------------------
+log_step "Reopening WaxFrame..."
+open_waxframe
+
+# ---- 10. Optional backup pruning ---------------------------------------------
 # Runs only after a successful swap. Only sibling folders named
 # "<this folder>.previous-<version>-<YYYYmmdd-HHMMSS>" that contain
 # js/version.js are candidates -- nothing else in the parent is ever touched.
 # Any failure here is reported as a warning; the update itself already
 # succeeded.
 prune_backups() {
-  local keep="-1" dir name answer count i=0
+  local keep="-1" dir name answer count i=0 ask_from=2
   local backups=()
   if [[ "${WAXFRAME_KEEP_BACKUPS:-}" =~ ^[0-9]+$ ]]; then keep="$WAXFRAME_KEEP_BACKUPS"; fi
   # Newest first: the timestamp suffix sorts correctly as text.
@@ -411,7 +478,10 @@ prune_backups() {
   count="${#backups[@]}"
   # macOS ships bash 3.2, where expanding an empty array under set -u is fatal.
   [ "$count" -eq 0 ] && return 0
-  if [ "$count" -ge 2 ] && [ "$keep" = "-1" ]; then
+  # Launcher mode asks only once a pile has built up, and WaxFrame is already
+  # open by then. Nothing is ever removed without an answer or a set limit.
+  if [ "$START" -eq 1 ]; then ask_from=5; fi
+  if [ "$count" -ge "$ask_from" ] && [ "$keep" = "-1" ]; then
     echo
     log_step "There are $count backup folders from earlier updates ($(du -sch "${backups[@]}" 2>/dev/null | tail -1 | cut -f1)), newest first:"
     for dir in "${backups[@]}"; do echo "  $(basename "$dir")"; done
@@ -432,14 +502,4 @@ if ! prune_backups; then
   log_err "Backup cleanup did not finish. The update itself succeeded; any remaining backup folders can be deleted by hand."
 fi
 
-# ---- 9. Relaunch ---------------------------------------------------------------
-log_step "Reopening WaxFrame..."
-if command -v open >/dev/null 2>&1; then
-  open "$SCRIPT_DIR/index.html"        # macOS
-elif command -v xdg-open >/dev/null 2>&1; then
-  xdg-open "$SCRIPT_DIR/index.html"    # Linux desktop
-else
-  log_ok "Open $SCRIPT_DIR/index.html in your browser to continue."
-fi
-
-pause
+if [ "$START" -eq 0 ]; then pause; fi

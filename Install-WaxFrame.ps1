@@ -20,7 +20,8 @@
 #          refuses the download; without gh the SHA-256 and the
 #          `gh attestation verify` command are printed.
 #
-# Either way, Update-WaxFrame.cmd (which runs Update-WaxFrame.ps1) in the
+# Start-WaxFrame.cmd in the installed folder installs any newer release and then
+# opens WaxFrame. Either way, Update-WaxFrame.cmd (which runs Update-WaxFrame.ps1) in the
 # installed folder handles updates from then on and picks the right mechanism
 # automatically. Nothing here is
 # WaxFrame-version-specific: the newest release is resolved at runtime.
@@ -350,8 +351,8 @@ try {
   if ($installed) { Write-Ok "Installed WaxFrame v$installed" } else { Write-Ok 'Installed WaxFrame' }
   Write-Host "  $target"
   Write-Host ''
-  Write-Host '  Open index.html to start. Update later by double-clicking Update-WaxFrame.cmd'
-  Write-Host '  in that folder. Enter your licence key in the app itself.'
+  Write-Host '  Double-click Start-WaxFrame.cmd in that folder to open WaxFrame. It installs'
+  Write-Host '  any newer release first. Enter your licence key in the app itself.'
   Write-Host ''
 
   if (-not $NoLaunch) {

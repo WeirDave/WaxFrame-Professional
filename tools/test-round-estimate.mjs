@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build: 20261228-001
+// Build: 20261228-002
 // test-round-estimate.mjs — the pre-flight round estimate and the Auto spend limit.
 //
 // Loads the REAL js/session-spend.js and slices the REAL estimate / limit code

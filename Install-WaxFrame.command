@@ -328,7 +328,7 @@ main() {
 
     [ -d "$TARGET" ] && rmdir "$TARGET"   # empty, checked above
     mv "$TREE" "$TARGET"
-    chmod +x "$TARGET/Update-WaxFrame.command" 2>/dev/null || true
+    chmod +x "$TARGET/Update-WaxFrame.command" "$TARGET/Start-WaxFrame.command" 2>/dev/null || true
   fi
   CLEANUP_TARGET=0
 
@@ -337,8 +337,8 @@ main() {
   if [ -n "$INSTALLED" ]; then log_ok "Installed WaxFrame v$INSTALLED"; else log_ok "Installed WaxFrame"; fi
   echo "  $TARGET"
   echo
-  echo "  Open index.html to start. Update later with Update-WaxFrame.command"
-  echo "  in that folder. Enter your licence key in the app itself."
+  echo "  Run Start-WaxFrame.command in that folder to open WaxFrame. It installs"
+  echo "  any newer release first. Enter your licence key in the app itself."
   echo
 
   if [ "$NO_LAUNCH" -eq 0 ]; then

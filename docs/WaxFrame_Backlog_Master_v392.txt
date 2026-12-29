@@ -1,4 +1,4 @@
-WaxFrame Backlog Master v391
+WaxFrame Backlog Master v392
 2026-12-28
 
 ABOUT THIS DOCUMENT
@@ -25,6 +25,12 @@ ships.
 
 
 
+
+v392 — START WAXFRAME LAUNCHER (v3.63.628).
+
+Shipped: Start-WaxFrame.cmd / .command, a shorter update window, and
+a rename retry in Update-WaxFrame.ps1. Open item 2 (backup pruning when
+already current) is unchanged.
 
 v391 — THE DEV-MODE PASSWORD IS NEW (v3.63.627).
 

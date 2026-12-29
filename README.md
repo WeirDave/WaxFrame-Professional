@@ -273,14 +273,14 @@ It asks how you want it installed:
 | **Git** | A tracked checkout. Updating later fetches a few KB and checks out the new tag, so it takes seconds. If git isn't installed, Windows offers to install it first with `winget` — usually under a minute. |
 | **ZIP** | No dependencies. Each update re-downloads the app and verifies its SHA-256. |
 
-Either way you land on the newest tagged release, and `Update-WaxFrame.cmd` (Windows — double-click it) or `Update-WaxFrame.command` (Mac/Linux) in that folder handles updates from then on. No git or command line is needed: it detects which kind of install it is and uses the right mechanism automatically, and a copy downloaded by hand from the Releases page updates the same way. WaxFrame also shows an "Update available" notice with these steps when a newer release is out.
+Either way you land on the newest tagged release, and `Start-WaxFrame.cmd` (Windows — double-click it) or `Start-WaxFrame.command` (Mac/Linux) in that folder opens WaxFrame from then on, installing any newer release first. If the machine is offline or the update can't run, the installed version opens. To update without that, `Update-WaxFrame.cmd` or `Update-WaxFrame.command` shows each step and waits at the end. No git or command line is needed: it detects which kind of install it is and uses the right mechanism automatically, and a copy downloaded by hand from the Releases page updates the same way. WaxFrame also shows an "Update available" notice with these steps when a newer release is out.
 
 **Or do it by hand:**
 
 1. Open the [Releases page](https://github.com/WeirDave/WaxFrame-Professional/releases/latest)
 2. Under **Assets**, download **WaxFrame-Professional-X.Y.Z.zip** (the build artifact — not the auto-generated source archives)
 3. Extract into any folder — desktop, USB stick, network share, internal web server
-4. Open `index.html` in a browser
+4. Double-click `Start-WaxFrame.cmd` (Windows) or `Start-WaxFrame.command` (Mac), or open `index.html` in a browser to skip the update check
 
 Each release ZIP ships with a `.sha256` sidecar for integrity verification. Every dependency is inside — fonts, libraries (PDF.js, Mammoth, JSZip, SheetJS), provider icons, the whole stack. No CDN calls, no `npm install`, no build step. Once loaded, WaxFrame only talks to whichever AI endpoints you point it at. Drop it on an internal server and the whole team can hit it.
 

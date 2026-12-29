@@ -1,6 +1,6 @@
 /* =============================================================
    WaxFrame — style.css
-   Build: 20261228-001
+   Build: 20261228-002
    Author: WeirDave (R David Paine III) | License: AGPL-3.0
    ============================================================= */
 
@@ -9417,11 +9417,14 @@ button.link-accent {
 }
 .wf-update-about-link:hover { color: var(--accent-hover); }
 .wf-update-steps {
+  width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;  /* a long folder path wraps inside the dialog */
   text-align: left;
   color: var(--text-dim);
   font-size: var(--fs-13);
   line-height: 1.6;
-  margin: var(--space-8) 0;
+  margin: 0;
   padding-left: var(--space-24, 24px);
 }
 .wf-update-steps li { margin-bottom: var(--space-6); }
@@ -9435,14 +9438,24 @@ button.link-accent {
   font-size: var(--fs-12);
   color: var(--text-dim);
   line-height: 1.5;
-  margin: var(--space-8) 0 0;
+  margin: 0;
   opacity: 0.8;
 }
 .wf-update-modal .license-modal-actions { flex-wrap: wrap; }
-/* The shared changelog box (js/release-changelog.js) makes this dialog taller
-   than a short laptop window, so the dialog scrolls instead of losing its buttons. */
+/* With "What's new" unfolded this dialog can be taller than a short laptop
+   window, so the dialog scrolls instead of losing its buttons. */
 .wf-update-modal { max-height: calc(100vh - 32px); overflow-y: auto; }
-.wf-update-changelog:empty { display: none; }
+.wf-update-whatsnew {
+  width: 100%;
+  text-align: left;
+}
+.wf-update-whatsnew > summary {
+  color: var(--accent);
+  font-size: var(--fs-13);
+  cursor: pointer;
+}
+/* The fold's own label says the same thing. */
+.wf-update-whatsnew .rc-head { display: none; }
 
 /* ── DOC STATS ── */
 .doc-stats {

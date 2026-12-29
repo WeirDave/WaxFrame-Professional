@@ -1419,8 +1419,8 @@ for (const scriptName of UPDATER_SCRIPTS) {
   }
 }
 
-// The Windows double-click launcher is not a download script (it carries no
-// repo slug or checksum logic - it only starts Update-WaxFrame.ps1), so Check 18's
+// The Windows double-click launchers are not download scripts (they carry no
+// repo slug or checksum logic - they only start Update-WaxFrame.ps1), so Check 18's
 // loop above would fail it for the wrong reasons. Its own properties:
 //  - it exists and points at the .ps1 beside it;
 //  - it moves out of the install folder first, because the updater swaps that
@@ -1430,32 +1430,44 @@ for (const scriptName of UPDATER_SCRIPTS) {
 //    file as it runs and the folder holding it is gone by the time PowerShell
 //    returns;
 //  - it ships with CRLF endings (.gitattributes), which cmd needs.
-{
+for (const launcher of ['Update-WaxFrame.cmd', 'Start-WaxFrame.cmd']) {
   let cmdText = null;
-  try { cmdText = read(join(ROOT, 'Update-WaxFrame.cmd')); } catch (e) { fail('Update-WaxFrame.cmd', 'file missing at repo root'); }
+  try { cmdText = read(join(ROOT, launcher)); } catch (e) { fail(launcher, 'file missing at repo root'); }
   if (cmdText !== null) {
-    if (!/Update-WaxFrame\.ps1/.test(cmdText)) fail('Update-WaxFrame.cmd', 'does not launch Update-WaxFrame.ps1');
-    else ok('Update-WaxFrame.cmd: launches Update-WaxFrame.ps1');
+    if (!/Update-WaxFrame\.ps1/.test(cmdText)) fail(launcher, 'does not launch Update-WaxFrame.ps1');
+    else ok(`${launcher}: launches Update-WaxFrame.ps1`);
 
     const lines = cmdText.split(/\r?\n/).filter(l => !/^\s*rem\b/i.test(l));
     const cdIdx = lines.findIndex(l => /^\s*cd\s+\/d\s+"?%TEMP%"?\s*$/i.test(l));
     const psIdx = lines.findIndex(l => /powershell(\.exe)?\b.*-File\b/i.test(l));
     if (cdIdx === -1 || psIdx === -1 || cdIdx > psIdx) {
-      fail('Update-WaxFrame.cmd', 'must `cd /d "%TEMP%"` before starting PowerShell - a launcher left inside the install folder blocks the folder swap the updater performs');
+      fail(launcher, 'must `cd /d "%TEMP%"` before starting PowerShell - a launcher left inside the install folder blocks the folder swap the updater performs');
     } else {
-      ok('Update-WaxFrame.cmd: leaves the install folder before the updater swaps it');
+      ok(`${launcher}: leaves the install folder before the updater swaps it`);
     }
     if (psIdx !== -1 && !/&\s*exit\b/i.test(lines[psIdx])) {
-      fail('Update-WaxFrame.cmd', 'the PowerShell line must end with `& exit` - cmd would otherwise read the next line from a folder that has been swapped away');
+      fail(launcher, 'the PowerShell line must end with `& exit` - cmd would otherwise read the next line from a folder that has been swapped away');
     } else if (psIdx !== -1) {
-      ok('Update-WaxFrame.cmd: exits on the same line as the updater');
+      ok(`${launcher}: exits on the same line as the updater`);
     }
     if (!/\r\n/.test(cmdText) || /[^\r]\n/.test(cmdText)) {
-      fail('Update-WaxFrame.cmd', 'must use CRLF line endings throughout');
+      fail(launcher, 'must use CRLF line endings throughout');
     } else {
-      ok('Update-WaxFrame.cmd: CRLF line endings');
+      ok(`${launcher}: CRLF line endings`);
     }
   }
+}
+// The Start launchers must ask for launcher mode, or they are just updaters.
+for (const [name, re] of [
+  ['Start-WaxFrame.cmd', /WF_UPDATER%" -Start\b/],
+  ['Start-WaxFrame.command', /Update-WaxFrame\.command" --start\b/],
+]) {
+  let text = '';
+  try { text = read(join(ROOT, name)); } catch (e) { fail(name, 'file missing at repo root'); continue; }
+  if (re.test(text)) ok(`${name}: starts the updater in launcher mode`);
+  else fail(name, 'does not start the updater in launcher mode');
+}
+{
   let attrs = '';
   try { attrs = read(join(ROOT, '.gitattributes')); } catch (e) { /* reported below */ }
   if (!/^\*\.cmd\s+.*eol=crlf/m.test(attrs)) {

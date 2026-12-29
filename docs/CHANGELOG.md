@@ -1,5 +1,61 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.628 — A launcher that updates WaxFrame before opening it
+
+**Released:** 2026-12-28
+**Build:** 20261228-002
+
+### What changed
+
+**Downloaded copies: the Start WaxFrame launcher**
+
+- **`Start-WaxFrame.cmd` (Windows, new) and `Start-WaxFrame.command` (Mac/Linux, new)** install a newer
+  release if there is one, then open WaxFrame, without waiting for a key press. They run the existing
+  updater in a launcher mode (`-Start` / `--start`), so the SHA-256 and archive checks are the same.
+- **The installed version opens when an update cannot run**: offline, a failed check, a folder in use. The
+  window stays open only when a folder swap could not be rolled back.
+- **Git copies stay on their branch.** On `main` the launcher fast-forwards to the release tag. It leaves
+  a folder alone when it has edited files, unpushed commits or another branch checked out, and never
+  falls back to the ZIP method there.
+- **Backups are never removed without an answer or a set limit.** The launcher asks how many to keep once
+  there are five, after WaxFrame has opened.
+
+**Downloaded copies: updater**
+
+- **`Update-WaxFrame.ps1` retries for a few seconds when Windows refuses to rename the folder.** Antivirus,
+  indexing and sync tools can hold it briefly; the update used to stop at the first refusal.
+
+**"A new version is available" window**
+
+- **Two steps instead of four**, pointing at the launcher. Release notes are folded under "What's new".
+- **A long folder path wraps inside the window.** It used to run past both edges and cut off the steps.
+
+### Verification
+
+- Windows launcher on throwaway copies: ZIP update, offline, already current, checksum mismatch, folder
+  locked for three attempts; git on `main`, on a release tag, on another branch, with an edited file and
+  with an unpushed commit.
+- Mac/Linux script under Git Bash with stand-ins for `open` and `unzip`: ZIP update, offline, checksum
+  mismatch, git on `main`, five backups with no answer.
+- The window at 1366 × 768 in Firefox, folded and unfolded.
+- `node tools/release-check.mjs`, which now also covers both launchers.
+
+### Known limits
+
+- The Mac/Linux launcher has not been run on a Mac or a Linux desktop.
+
+### Files touched
+
+`Start-WaxFrame.cmd` (new), `Start-WaxFrame.command` (new), `Update-WaxFrame.ps1`,
+`Update-WaxFrame.command`, `Install-WaxFrame.ps1`, `Install-WaxFrame.command`, `js/update-check.js`,
+`style.css`, `tools/release-check.mjs`, `README.md`, `waxframe-user-manual.html`, `docs/pdf-source/`, both
+PDFs, the backlog file (v391 to v392) and the version stamps.
+
+### Rollback
+
+Revert the release commit. Opening `index.html` and running `Update-WaxFrame` work as before. No stored
+data changes.
+
 ## v3.63.627 — The dev-mode password is new
 
 **Released:** 2026-12-28

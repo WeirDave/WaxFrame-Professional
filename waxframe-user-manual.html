@@ -1,6 +1,6 @@
 <!-- ============================================================
      WaxFrame — waxframe-user-manual.html
-     Build: 20261228-001
+     Build: 20261228-002
      Author: WeirDave (R David Paine III) | License: AGPL-3.0
      GitHub: github.com/WeirDave/WaxFrame-Professional
      ============================================================ -->
@@ -80,7 +80,7 @@
     });
   })();
   </script>
-  <meta name="waxframe-build" content="20261228-001">
+  <meta name="waxframe-build" content="20261228-002">
   <title>WaxFrame User Manual — Multi-AI Document Refinement Guide</title>
   <meta name="description" content="Complete guide to WaxFrame's hive setup, document refinement workflow, Builder configuration, reference material, convergence, and export.">
   <meta name="keywords" content="WaxFrame user manual, multi-AI document refinement guide, hive setup guide">
@@ -95,7 +95,7 @@
   <meta name="twitter:description" content="Complete guide to WaxFrame's hive setup, document refinement workflow, Builder configuration, reference material, convergence, and export.">
   <meta name="twitter:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <link rel="icon" type="image/png" href="images/Waxframe_logo_v19.png">
-  <link rel="stylesheet" href="style.css?v=3.63.627">
+  <link rel="stylesheet" href="style.css?v=3.63.628">
 </head>
 <body class="helper-body">
 
@@ -345,7 +345,9 @@
       <table class="wh-table">
         <thead><tr><th>File / Folder</th><th>What it is</th></tr></thead>
         <tbody>
-          <tr><td><code>index.html</code></td><td>The main application. Double-click this to open WaxFrame in your browser. This is the only file you interact with directly.</td></tr>
+          <tr><td><code>index.html</code></td><td>The main application. Double-click this to open WaxFrame in your browser without checking for updates.</td></tr>
+          <tr><td><code>Start-WaxFrame.cmd</code> (Windows)<br><code>Start-WaxFrame.command</code> (Mac/Linux)</td><td>Opens WaxFrame and keeps it up to date. If a newer release is out it is installed first, and the previous version is kept as a backup folder. Offline, or if the update cannot run, the installed version opens.</td></tr>
+          <tr><td><code>Update-WaxFrame.cmd</code> (Windows)<br><code>Update-WaxFrame.command</code> (Mac/Linux)</td><td>Installs a newer release on request, showing each step and waiting at the end.</td></tr>
           <tr><td><code>style.css</code></td><td>Visual styling for the application. Do not edit.</td></tr>
           <tr><td><code>js/</code></td><td>All application logic, split across modules: <code>app.js</code> (main app), <code>storage.js</code> (state persistence + checkpoints), <code>api.js</code> (provider HTTP), <code>provider-models.js</code> (model lists), <code>theme.js</code> (light/dark), <code>version.js</code> (build stamp), plus several smaller helpers. Do not edit.</td></tr>
           <tr><td><code>api-details.html</code></td><td>The API Key Guide — a separate page with step-by-step instructions for getting an API key from each supported provider, including direct links to each provider's signup page and key console.</td></tr>
@@ -370,7 +372,7 @@
 
     <div class="wh-block">
       <div class="wh-block-title">Setting up easy access</div>
-      <p>Once you have <code>index.html</code> open, bookmark it in your browser using <strong>Ctrl+D</strong> on Windows or <strong>Cmd+D</strong> on Mac so you can open it quickly in future. On Windows you can also right-click the file in File Explorer and choose <strong>Send to → Desktop (create shortcut)</strong>. On Mac, drag the file to your Dock to pin it.</p>
+      <p>Once you have <code>index.html</code> open, bookmark it in your browser using <strong>Ctrl+D</strong> on Windows or <strong>Cmd+D</strong> on Mac so you can open it quickly in future. To have WaxFrame stay up to date, open it with <code>Start-WaxFrame.cmd</code> on Windows or <code>Start-WaxFrame.command</code> on Mac instead of a bookmark. On Windows, right-click the file in File Explorer and choose <strong>Send to → Desktop (create shortcut)</strong>. On Mac, drag the file to your Dock to pin it.</p>
     <a href="#top" class="wh-back-top">↑ Back to top</a>
     </div>
   </div>
@@ -2283,14 +2285,14 @@
 </div>
 
 
-<script src="js/theme.js?v=3.63.627"></script>
-<script src="lib/docx.min.js?v=3.63.627"></script>
-<script src="js/docx-export.js?v=3.63.627"></script>
-<script src="js/nav-helper.js?v=3.63.627"></script>
-<script src="js/license-helper.js?v=3.63.627"></script>
-<script src="js/update-check.js?v=3.63.627"></script>
-<script src="js/helper-handlers.js?v=3.63.627"></script>
-<script src="js/version.js?v=3.63.627"></script>
-<script src="js/docs-scrollspy.js?v=3.63.627"></script>
+<script src="js/theme.js?v=3.63.628"></script>
+<script src="lib/docx.min.js?v=3.63.628"></script>
+<script src="js/docx-export.js?v=3.63.628"></script>
+<script src="js/nav-helper.js?v=3.63.628"></script>
+<script src="js/license-helper.js?v=3.63.628"></script>
+<script src="js/update-check.js?v=3.63.628"></script>
+<script src="js/helper-handlers.js?v=3.63.628"></script>
+<script src="js/version.js?v=3.63.628"></script>
+<script src="js/docs-scrollspy.js?v=3.63.628"></script>
 </body>
 </html>

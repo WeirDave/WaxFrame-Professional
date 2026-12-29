@@ -1,12 +1,12 @@
 // ============================================================
 //  WaxFrame — update-check.js
-// Build: 20261228-001
+// Build: 20261228-002
 //  Portable-install ("file://") update notifier. Checks GitHub's
 //  Releases API for a newer tag than the running APP_VERSION and,
 //  if one exists, shows a footer pill + an About-modal row pointing
-//  at the companion updater shipped alongside every release (see repo
-//  root): Update-WaxFrame.cmd on Windows, a double-click launcher for
-//  Update-WaxFrame.ps1; Update-WaxFrame.command on Mac/Linux. Self-contained, no app.js
+//  at the launcher shipped alongside every release (see repo root):
+//  Start-WaxFrame.cmd on Windows, Start-WaxFrame.command on Mac/Linux.
+//  Each installs a newer release, then opens WaxFrame. Self-contained, no app.js
 //  dependency, same pattern as license-helper.js / nav-helper.js.
 //
 //  Hosted (https://waxframe.com) pages are always current by
@@ -187,34 +187,29 @@
   // is inconclusive, since that's this project's primary platform.
   function platformSteps() {
     const ua = (navigator.platform || '') + ' ' + (navigator.userAgent || '');
+    const folder = installFolder();
+    const where = 'this WaxFrame folder' + (folder ? ': <code>' + escapeHtml(folder) + '</code>' : '');
     if (/mac/i.test(ua)) {
       return {
         steps:
-          '<li>Find <code>Update-WaxFrame.command</code> in this WaxFrame folder.</li>' +
-          '<li>Double-click it. macOS may ask you to confirm running it the first time &mdash; that&rsquo;s expected for an unsigned script (right-click &rarr; Open if Gatekeeper blocks the double-click).</li>' +
-          '<li>It downloads the new version, checks it, and swaps it in &mdash; your old version is kept as a backup, nothing is deleted.</li>' +
-          '<li>WaxFrame reopens automatically when it&rsquo;s done.</li>',
-        note: 'No git or command line needed &mdash; this works for any copy downloaded from the Releases page. On Linux, run the same file from a terminal instead: <code>bash Update-WaxFrame.command</code>.'
+          '<li>Open ' + where + '</li>' +
+          '<li>Double-click <code>Start-WaxFrame.command</code>. It installs the update, then opens WaxFrame.</li>',
+        note: 'If macOS blocks it, right-click it and choose Open. Your current version is kept as a backup.'
       };
     }
     if (/linux/i.test(ua)) {
       return {
         steps:
-          '<li>Open a terminal in this WaxFrame folder.</li>' +
-          '<li>Run <code>bash Update-WaxFrame.command</code>.</li>' +
-          '<li>It downloads the new version, checks it, and swaps it in &mdash; your old version is kept as a backup, nothing is deleted.</li>' +
-          '<li>WaxFrame reopens automatically when it&rsquo;s done.</li>',
-        note: 'No git needed &mdash; this works for any copy downloaded from the Releases page. On Mac, double-click the same file in Finder instead.'
+          '<li>Open a terminal in ' + where + '</li>' +
+          '<li>Run <code>bash Start-WaxFrame.command</code>. It installs the update, then opens WaxFrame.</li>',
+        note: 'Your current version is kept as a backup.'
       };
     }
-    const folder = installFolder();
     return {
       steps:
-        '<li>Open this WaxFrame folder' + (folder ? ': <code>' + escapeHtml(folder) + '</code>' : '') + '.</li>' +
-        '<li>Double-click <code>Update-WaxFrame.cmd</code>. If Windows says it &ldquo;protected your PC&rdquo;, choose <em>More info</em> &rarr; <em>Run anyway</em> &mdash; that appears for any script that isn&rsquo;t code-signed.</li>' +
-        '<li>It downloads the new version, checks it, and swaps it in &mdash; your old version is kept as a backup, nothing is deleted.</li>' +
-        '<li>WaxFrame reopens automatically when it&rsquo;s done.</li>',
-      note: 'No git or command line needed &mdash; this works for any copy downloaded from the Releases page. On Mac or Linux, use <code>Update-WaxFrame.command</code> instead (double-click on Mac, or <code>bash Update-WaxFrame.command</code> in a terminal on Linux).'
+        '<li>Open ' + where + '</li>' +
+        '<li>Double-click <code>Start-WaxFrame.cmd</code>. It installs the update, then opens WaxFrame.</li>',
+      note: 'If Windows says it &ldquo;protected your PC&rdquo;, choose <em>More info</em>, then <em>Run anyway</em>. Your current version is kept as a backup.'
     };
   }
 
@@ -249,8 +244,11 @@
         '<h2 class="license-modal-title" id="wfUpdateDialogTitle">A new version is available</h2>' +
         '<p class="license-modal-msg" id="wfUpdateDialogMsg"></p>' +
         '<ol class="wf-update-steps">' + platform.steps + '</ol>' +
-        '<p class="wf-update-platform-note">' + platform.note + '</p>' +
-        '<div class="wf-update-changelog" id="wfUpdateChangelog"></div>' +
+        '<p class="wf-update-platform-note">' + platform.note + ' Open WaxFrame this way every time and it stays up to date.</p>' +
+        '<details class="wf-update-whatsnew" id="wfUpdateWhatsNew" hidden>' +
+          '<summary id="wfUpdateWhatsNewLabel">What’s new</summary>' +
+          '<div id="wfUpdateChangelog"></div>' +
+        '</details>' +
         '<div class="license-modal-actions" id="wfUpdateDialogActions"></div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -266,10 +264,16 @@
   function openUpdateModal(info, current) {
     const overlay = ensureUpdateDialog();
     document.getElementById('wfUpdateDialogMsg').textContent =
-      'WaxFrame v' + info.latestVersion + ' is out — you’re running v' + current +
-      '. WaxFrame can’t install this automatically from inside the browser (portable installs don’t run background services by design). To update:';
+      'WaxFrame v' + info.latestVersion + ' is out. This copy is v' + current + '.';
 
-    loadLib().then(lib => lib.render(document.getElementById('wfUpdateChangelog'), info)).catch(() => {});
+    // Release notes stay folded so the update steps and buttons come first.
+    const releases = Array.isArray(info.releases) ? info.releases : [];
+    loadLib().then(lib => {
+      lib.render(document.getElementById('wfUpdateChangelog'), info);
+      document.getElementById('wfUpdateWhatsNewLabel').textContent = 'What’s new' +
+        (releases.length > 1 ? ' (' + releases.length + (info.truncated ? '+' : '') + ' releases)' : '');
+      document.getElementById('wfUpdateWhatsNew').hidden = releases.length === 0;
+    }).catch(() => {});
 
     const actions = document.getElementById('wfUpdateDialogActions');
     actions.innerHTML = '';
