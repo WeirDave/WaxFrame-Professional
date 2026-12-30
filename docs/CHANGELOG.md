@@ -1,5 +1,40 @@
 # WaxFrame Professional — Changelog
 
+## v3.63.629 — The privacy policy lists every automatic request
+
+**Released:** 2026-12-30
+**Build:** 20261230-001
+
+### What changed
+
+**Privacy Policy page**
+
+- **New section, "Downloaded copies check GitHub for updates".** A copy opened from disk asks
+  `api.github.com` whether a newer release exists, on every page except Help. The answer is reused for
+  an hour, or 30 minutes after a failed check. The check never runs on waxframe.com.
+- **New section, "The app checks your AI models automatically".** It covers the model-list check when the
+  app opens, when its tab is shown again and when a round starts; the model recommendation requested when
+  none is saved; and the scheduled refresh controlled by "Auto-update model lists" in Settings.
+- **The sentence about when API keys are sent includes those checks.**
+- **The claim that only the AI API Pricing page makes an automatic request is corrected.** It now applies
+  to the helper pages on waxframe.com.
+- **The effective date is December 30, 2026.**
+
+The app's behavior is unchanged.
+
+### Verification
+
+- Each statement compared with `js/update-check.js`, `js/api.js`, `js/app.js` and `js/provider-catalog.js`.
+- `node tools/release-check.mjs`.
+
+### Files touched
+
+`privacy.html`, the backlog file (v392 to v393) and the version stamps.
+
+### Rollback
+
+Revert the release commit. No stored data changes.
+
 ## v3.63.628 — A launcher that updates WaxFrame before opening it
 
 **Released:** 2026-12-28

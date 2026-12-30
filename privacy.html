@@ -1,6 +1,6 @@
 <!-- ============================================================
      WaxFrame — privacy.html
-     Build: 20261228-002
+     Build: 20261230-001
      Author: WeirDave (R David Paine III) | License: AGPL-3.0
      GitHub: github.com/WeirDave/WaxFrame-Professional
      ============================================================ -->
@@ -80,7 +80,7 @@
     });
   })();
   </script>
-  <meta name="waxframe-build" content="20261228-002">
+  <meta name="waxframe-build" content="20261230-001">
   <title>Privacy Policy — WaxFrame</title>
   <meta name="description" content="WaxFrame's privacy policy. Local-first storage, no account database, and no tracking, with a disclosed relay for Claude requests.">
   <meta name="keywords" content="WaxFrame privacy policy, no tracking AI tool, air-gap safe AI writing, self-hosted document tool">
@@ -95,7 +95,7 @@
   <meta name="twitter:description" content="WaxFrame's privacy policy. Local-first storage, no account database, and no tracking, with a disclosed relay for Claude requests.">
   <meta name="twitter:image" content="https://waxframe.com/images/WaxFrame_Social_Card_v1.png">
   <link rel="icon" type="image/png" href="images/Waxframe_logo_v19.png">
-  <link rel="stylesheet" href="style.css?v=3.63.628">
+  <link rel="stylesheet" href="style.css?v=3.63.629">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -224,7 +224,7 @@
     <div class="hp-section-title-block">
       <h1 class="hp-section-title">Privacy Policy</h1>
       <p class="hp-section-sub">WaxFrame is local-first and designed to minimize the data it handles. This page explains exactly where your data lives, the disclosed Claude relay exception, and what the third-party services you connect can see.</p>
-      <p class="hp-section-sub"><em>Effective May 25, 2026.</em></p>
+      <p class="hp-section-sub"><em>Effective December 30, 2026.</em></p>
     </div>
   </div>
   <div class="hp-section-body">
@@ -271,7 +271,7 @@
 
     <div class="wf-card is-accent">
       <h3 class="wf-card-title">To the AI providers you choose</h3>
-      <p>When you run a round, WaxFrame sends your prompt and document text from your browser straight to the AI providers you have configured — OpenAI, Google, xAI, Mistral, Perplexity, Cohere, Together AI, DeepSeek, SubQ, and any custom or server-based endpoints you add. Your API keys are sent only with those requests, only to those providers.</p>
+      <p>When you run a round, WaxFrame sends your prompt and document text from your browser straight to the AI providers you have configured — OpenAI, Google, xAI, Mistral, Perplexity, Cohere, Together AI, DeepSeek, SubQ, and any custom or server-based endpoints you add. Each API key is sent only to the provider it belongs to, with your rounds, with actions you start such as testing a key, and with the automatic model checks described below.</p>
       <p>Each provider receives, processes, and handles that data under <strong>its own privacy policy and terms</strong> — not WaxFrame's. What a provider does with your prompts and documents (including whether it retains them or uses them for training) is governed by your agreement with that provider. Review each provider's policy before sending sensitive content.</p>
       <p><strong>SubQ keeps prompts and responses by default.</strong> For requests to SubQ's API, WaxFrame includes SubQ's per-request opt-out (<code>store: false</code>), which asks SubQ not to store that request or its response. SubQ's organization-level retention settings, zero-data-retention option, and any use of data for training are set by SubQ, not by WaxFrame; check SubQ's own data-retention documentation.</p>
     </div>
@@ -283,9 +283,26 @@
     </div>
 
     <div class="wf-card is-accent">
+      <h3 class="wf-card-title">The app checks your AI models automatically</h3>
+      <p>Once you save an API key, the WaxFrame app contacts that AI provider without waiting for you to run a round:</p>
+      <ul>
+        <li><strong>Is your model still offered?</strong> The app asks for the provider's current model list shortly after it opens, each time you return to its tab, and when a round starts.</li>
+        <li><strong>Which model is recommended?</strong> If no recommendation is saved for a built-in provider, the app sends one of its models a short question containing a list of model names when it opens. This uses a small number of tokens on your provider account.</li>
+        <li><strong>Are the model lists current?</strong> The app refreshes the lists on a schedule, including lists from servers you add. This is on by default; turn it off with "Auto-update model lists" in Settings.</li>
+      </ul>
+      <p>These requests carry your API key for that provider, where one is needed, and <strong>never your documents or project data</strong>. They go directly to the provider, except Claude's, which pass through the relay described above.</p>
+    </div>
+
+    <div class="wf-card is-accent">
       <h3 class="wf-card-title">The AI API Pricing page fetches a small data blob</h3>
       <p>When you visit the <a href="ai-api-pricing.html" class="link-accent">AI API Pricing</a> page on <code>waxframe.com</code>, your browser fetches the latest pricing data from a small Cloudflare Worker at <a href="https://waxframe-pricing.weirdave.workers.dev/" target="_blank" rel="noopener noreferrer" class="link-accent external-link"><code>waxframe-pricing.weirdave.workers.dev</code><svg class="external-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3z"></path><path d="M5 5h6v2H7v10h10v-4h2v6H5V5z"></path></svg><span class="sr-only">(opens in a new tab)</span></a>. The Worker returns a JSON blob of provider/model pricing and <strong>logs nothing</strong> — its source is in the WaxFrame repo at <code>tools/pricing-worker/</code> if you want to verify. If the Worker is unreachable (you're offline, on an air-gapped network, or visiting from a portable ZIP build) the page falls back to the embedded snapshot that ships with the page and surfaces a banner letting you know.</p>
-      <p>This is the only page that makes any automatic outbound request on load. Every other helper page is fully static.</p>
+      <p>On <code>waxframe.com</code>, no other helper page makes an automatic outbound request on load.</p>
+    </div>
+
+    <div class="wf-card is-accent">
+      <h3 class="wf-card-title">Downloaded copies check GitHub for updates</h3>
+      <p>When you open WaxFrame from a downloaded copy (<code>file://</code>), the app and every page except Help automatically ask GitHub's public API at <code>api.github.com</code> whether a newer release is available. The answer is saved in your browser and reused for an hour, or for 30 minutes if the check fails. If you are offline, the check fails quietly and WaxFrame keeps working.</p>
+      <p>The request contains <strong>no API keys, license key, documents, or project data</strong>. As with any web request, GitHub receives standard technical data such as your IP address and user agent, and handles it under GitHub's privacy practices. WaxFrame's developer receives nothing from this check. It never runs on <code>waxframe.com</code>.</p>
     </div>
 
     <h2>Buying WaxFrame Pro</h2>
@@ -421,13 +438,13 @@
 </div>
 
 
-<script src="js/theme.js?v=3.63.628"></script>
-<script src="lib/docx.min.js?v=3.63.628"></script>
-<script src="js/docx-export.js?v=3.63.628"></script>
-<script src="js/nav-helper.js?v=3.63.628"></script>
-<script src="js/license-helper.js?v=3.63.628"></script>
-<script src="js/update-check.js?v=3.63.628"></script>
-<script src="js/helper-handlers.js?v=3.63.628"></script>
-<script src="js/version.js?v=3.63.628"></script>
+<script src="js/theme.js?v=3.63.629"></script>
+<script src="lib/docx.min.js?v=3.63.629"></script>
+<script src="js/docx-export.js?v=3.63.629"></script>
+<script src="js/nav-helper.js?v=3.63.629"></script>
+<script src="js/license-helper.js?v=3.63.629"></script>
+<script src="js/update-check.js?v=3.63.629"></script>
+<script src="js/helper-handlers.js?v=3.63.629"></script>
+<script src="js/version.js?v=3.63.629"></script>
 </body>
 </html>

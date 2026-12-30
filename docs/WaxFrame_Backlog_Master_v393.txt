@@ -1,5 +1,5 @@
-WaxFrame Backlog Master v392
-2026-12-28
+WaxFrame Backlog Master v393
+2026-12-30
 
 ABOUT THIS DOCUMENT
 ────────────────────────────────────────────────────────────
@@ -25,6 +25,11 @@ ships.
 
 
 
+
+v393 — PRIVACY POLICY LISTS THE AUTOMATIC REQUESTS (v3.63.629).
+
+Shipped: privacy.html discloses the update check in downloaded copies and the app's automatic model
+checks. v359 item 8 is closed. No open item.
 
 v392 — START WAXFRAME LAUNCHER (v3.63.628).
 
@@ -309,9 +314,6 @@ not taken in the same pass are open, in order of importance:
  6. A malformed hive or project blob on import can reset saved data to defaults before
     parsing finishes (js/storage.js loadSettings / importSession); stash the previous
     blobs first.
- 8. privacy.html and README.md say there are no other automatic outbound requests; the
-    update check (js/update-check.js) calls api.github.com on page load, at most hourly.
-    Disclose it or add an opt-out.
  9. About 35 overlays have no role="dialog", focus move or return; several controls have
     no keyboard path; the toast is the only live region; muted-text contrast is below 4.5
     in dark and auto-light themes.
